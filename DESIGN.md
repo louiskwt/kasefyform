@@ -267,7 +267,7 @@ Quiet, tappable, phone-sized. Primary fills are blue and rare. Everything else i
 - **Submit:** Compact lockup plus 40px icon-close to the list. Form progress is a muted `n / 5 · step` label over a 3px round track with Primary Blue fill — a progress meter, not a kicker.
 
 ### Listing row
-The signature control. Title (650, ellipsis) on the left; student/tutor type pill + muted `subject · level · district` under it; pay right-aligned; 16px muted chevron. Tapping opens `/cases/:slug`. Static preview on the submit recap drops the chevron and the hover lift.
+The signature control. Taller card (~16–18px padding): title wraps to two lines with chevron top-right; type pill plus muted `subject · level` on the next line; district on its own muted line; footer row with normalised fee (`$250 每小時`) left and lesson duration (`1小時30分鐘`) right. Tapping opens `/cases/:slug`. Static preview on the submit recap drops the chevron and the hover lift.
 
 ### Type pills
 Fully round, 4px 8px, 0.72rem, weight 650. Student uses the coral tint pair; tutor uses the teal tint pair. Same pills on the row and on the case detail.
