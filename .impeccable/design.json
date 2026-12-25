@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T09:12:10Z",
+  "title": "Design System: Kasefy",
+  "extensions": {
+    "colorMeta": {
+      "primary-blue": {
+        "role": "primary",
+        "displayName": "Primary Blue",
+        "canonical": "#2563EB",
+        "tonalRamp": ["#172554", "#1E3A8A", "#1D4ED8", "#2563EB", "#3B82F6", "#93C5FD", "#BFDBFE", "#EFF6FF"]
+      },
+      "energy-coral": {
+        "role": "secondary",
+        "displayName": "Energy Coral",
+        "canonical": "#FF6B35",
+        "tonalRamp": ["#7C2D12", "#9A3412", "#C2410C", "#EA580C", "#FF6B35", "#FB923C", "#FDBA74", "#FFEDD5"]
+      },
+      "growth-teal": {
+        "role": "tertiary",
+        "displayName": "Growth Teal",
+        "canonical": "#10B981",
+        "tonalRamp": ["#064E3B", "#065F46", "#047857", "#059669", "#10B981", "#34D399", "#6EE7B7", "#D1FAE5"]
+      },
+      "learning-gold": {
+        "role": "tertiary",
+        "displayName": "Learning Gold",
+        "canonical": "#FBBF24",
+        "tonalRamp": ["#78350F", "#92400E", "#B45309", "#D97706", "#FBBF24", "#FCD34D", "#FDE68A", "#FEF3C7"]
+      },
+      "deep-navy": {
+        "role": "neutral",
+        "displayName": "Deep Navy",
+        "canonical": "#1E293B",
+        "tonalRamp": ["#0F172A", "#1E293B", "#334155", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#E2E8F0"]
+      },
+      "light-bg": {
+        "role": "neutral",
+        "displayName": "Light BG",
+        "canonical": "#F8FAFC",
+        "tonalRamp": ["#0F172A", "#1E293B", "#334155", "#64748B", "#94A3B8", "#CBD5E1", "#F1F5F9", "#F8FAFC"]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card white",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#0F172A", "#1E293B", "#334155", "#64748B", "#94A3B8", "#E2E8F0", "#F8FAFC", "#FFFFFF"]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "On Primary",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#0F172A", "#1E293B", "#334155", "#64748B", "#94A3B8", "#E2E8F0", "#F8FAFC", "#FFFFFF"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "color-mix(in srgb, #1E293B 64%, #F8FAFC)",
+        "tonalRamp": ["#1E293B", "#334155", "#475569", "#6C7480", "#94A3B8", "#CBD5E1", "#E2E8F0", "#F8FAFC"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "color-mix(in srgb, #1E293B 12%, #F8FAFC)",
+        "tonalRamp": ["#1E293B", "#334155", "#64748B", "#94A3B8", "#CBD5E1", "#DEE1E5", "#F1F5F9", "#F8FAFC"]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Line Strong",
+        "canonical": "color-mix(in srgb, #1E293B 22%, #F8FAFC)",
+        "tonalRamp": ["#1E293B", "#334155", "#64748B", "#94A3B8", "#C8CCD2", "#DEE1E5", "#F1F5F9", "#F8FAFC"]
+      },
+      "warn": {
+        "role": "neutral",
+        "displayName": "Warn",
+        "canonical": "#B42318",
+        "tonalRamp": ["#7F1D1D", "#991B1B", "#B42318", "#DC2626", "#F87171", "#FCA5A5", "#FECACA", "#FEF2F2"]
+      },
+      "student-fill": {
+        "role": "secondary",
+        "displayName": "Student Coral Tint",
+        "canonical": "color-mix(in srgb, #FF6B35 16%, white)",
+        "tonalRamp": ["#9A3412", "#C2410C", "#FF6B35", "#FB923C", "#FDBA74", "#FFEDD5", "#FFE7DF", "#FFF7F4"]
+      },
+      "student-ink": {
+        "role": "secondary",
+        "displayName": "Student Coral Ink",
+        "canonical": "color-mix(in srgb, #FF6B35 82%, #1E293B)",
+        "tonalRamp": ["#7C2D12", "#9A3412", "#C2410C", "#D65F36", "#FF6B35", "#FB923C", "#FDBA74", "#FFEDD5"]
+      },
+      "tutor-fill": {
+        "role": "tertiary",
+        "displayName": "Tutor Teal Tint",
+        "canonical": "color-mix(in srgb, #10B981 16%, white)",
+        "tonalRamp": ["#065F46", "#047857", "#10B981", "#34D399", "#6EE7B7", "#D1FAE5", "#D9F4EB", "#F0FDFA"]
+      },
+      "tutor-ink": {
+        "role": "tertiary",
+        "displayName": "Tutor Teal Ink",
+        "canonical": "color-mix(in srgb, #10B981 70%, #1E293B)",
+        "tonalRamp": ["#064E3B", "#065F46", "#047857", "#148E6C", "#10B981", "#34D399", "#6EE7B7", "#D1FAE5"]
+      },
+      "contact-fill": {
+        "role": "tertiary",
+        "displayName": "Contact Teal Tint",
+        "canonical": "color-mix(in srgb, #10B981 12%, white)",
+        "tonalRamp": ["#065F46", "#047857", "#10B981", "#34D399", "#6EE7B7", "#D1FAE5", "#E2F7F0", "#F0FDFA"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Kasefy wordmark in the lockup (1.55rem, 700, tracking -0.04em)." },
+      "headline": { "displayName": "Headline", "purpose": "Case title (1.6rem) and form step title (1.45rem)." },
+      "title": { "displayName": "Title", "purpose": "Listing row titles, recap heads, choice titles, primary button weight (650)." },
+      "body": { "displayName": "Body", "purpose": "Page copy, inputs, and case description at 16px / 1.45." },
+      "label": { "displayName": "Label", "purpose": "Field labels, chips, tagline, and meta captions." }
+    },
+    "shadows": [
+      {
+        "name": "card-lift",
+        "value": "0 1px 2px color-mix(in srgb, #1E293B 8%, transparent), 0 10px 28px color-mix(in srgb, #1E293B 6%, transparent)",
+        "purpose": "Listing rows, filter panel, and raised white cards."
+      },
+      {
+        "name": "fab-glow",
+        "value": "0 8px 24px color-mix(in srgb, #2563EB 38%, transparent)",
+        "purpose": "Posting FAB only."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent)",
+        "purpose": ":focus-visible on controls, and selected wizard choice cards."
+      }
+    ],
+    "motion": [
+      {
+        "name": "row-ease",
+        "value": "180ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Listing-row transform on hover/active."
+      },
+      {
+        "name": "row-color",
+        "value": "180ms ease",
+        "purpose": "Listing-row border-color and box-shadow."
+      },
+      {
+        "name": "row-hover",
+        "value": "translateY(-2px)",
+        "purpose": "Hover lift on tappable listing rows."
+      },
+      {
+        "name": "row-active",
+        "value": "translateY(0) scale(0.992)",
+        "purpose": "Press feedback on listing rows."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "form-wide",
+        "value": "880px",
+        "purpose": "Submit shell widens; wizard becomes 240px copy + controls. Directory and case stay 440px."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action: 繼續, 提交審核, 顯示聯絡, 完成.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">繼續</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: #2563EB; color: #FFFFFF; font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; font-size: 16px; font-weight: 650; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(0.96); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent); } .ds-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary text action: 清除, 上一頁.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">上一頁</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 14px; background: transparent; color: #1E293B; border: 1px solid color-mix(in srgb, #1E293B 22%, #F8FAFC); font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; font-size: 16px; cursor: pointer; } .ds-btn-ghost:hover { background: color-mix(in srgb, #1E293B 4%, #FFFFFF); } .ds-btn-ghost:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent); }"
+    },
+    {
+      "name": "FAB",
+      "kind": "button",
+      "refersTo": "fab",
+      "description": "Fixed posting control: 刊登個案.",
+      "html": "<a class=\"ds-fab\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>刊登個案</span></a>",
+      "css": ".ds-fab { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 18px 0 16px; border-radius: 999px; background: #2563EB; color: #FFFFFF; text-decoration: none; font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; font-weight: 650; box-shadow: 0 8px 24px color-mix(in srgb, #2563EB 38%, transparent); } .ds-fab:hover { filter: brightness(0.96); } .ds-fab:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent), 0 8px 24px color-mix(in srgb, #2563EB 38%, transparent); }"
+    },
+    {
+      "name": "Type Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Directory type filter. Selected is navy fill.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\" type=\"button\" aria-pressed=\"true\">全部</button><button class=\"ds-chip\" type=\"button\" aria-pressed=\"false\">學生個案</button><button class=\"ds-chip\" type=\"button\" aria-pressed=\"false\">導師</button></div>",
+      "css": ".ds-chips { display: flex; gap: 6px; } .ds-chip { border-radius: 999px; padding: 8px 12px; background: #FFFFFF; color: #1E293B; border: 1px solid color-mix(in srgb, #1E293B 12%, #F8FAFC); font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; font-size: 0.9rem; cursor: pointer; } .ds-chip-on, .ds-chip[aria-pressed=\"true\"] { background: #1E293B; color: #FFFFFF; border-color: #1E293B; } .ds-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent); }"
+    },
+    {
+      "name": "Type Pills",
+      "kind": "chip",
+      "refersTo": "type-pill-student",
+      "description": "Student = coral tint; tutor = teal tint.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-type-student\">學生個案</span><span class=\"ds-type-tutor\">兼職導師</span></div>",
+      "css": ".ds-pills { display: flex; gap: 8px; } .ds-type-student, .ds-type-tutor { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 8px; font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.01em; } .ds-type-student { background: color-mix(in srgb, #FF6B35 16%, white); color: color-mix(in srgb, #FF6B35 82%, #1E293B); } .ds-type-tutor { background: color-mix(in srgb, #10B981 16%, white); color: color-mix(in srgb, #10B981 70%, #1E293B); }"
+    },
+    {
+      "name": "Listing Row",
+      "kind": "card",
+      "refersTo": "listing-row",
+      "description": "The case board row: title, type pill, meta, pay, chevron.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-main\"><span class=\"ds-row-title\">IB Mathematics tutor available online</span><span class=\"ds-row-sub\"><span class=\"ds-type-tutor\">兼職導師</span><span class=\"ds-row-meta\">Mathematics · IB · 中西區</span></span></span><span class=\"ds-row-pay\">$350 / hr</span><svg class=\"ds-row-chevron\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 10px; padding: 14px 14px 14px 16px; background: #FFFFFF; border: 1px solid color-mix(in srgb, #1E293B 12%, #F8FAFC); border-radius: 18px; text-decoration: none; color: #1E293B; font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; box-shadow: 0 1px 2px color-mix(in srgb, #1E293B 8%, transparent), 0 10px 28px color-mix(in srgb, #1E293B 6%, transparent); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease; } .ds-row:hover { transform: translateY(-2px); border-color: color-mix(in srgb, #2563EB 35%, color-mix(in srgb, #1E293B 12%, #F8FAFC)); } .ds-row:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent); } .ds-row-main { display: grid; gap: 4px; min-width: 0; } .ds-row-title { font-weight: 650; letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-row-sub { display: flex; align-items: center; gap: 8px; min-width: 0; } .ds-type-tutor { display: inline-flex; border-radius: 999px; padding: 4px 8px; font-size: 0.72rem; font-weight: 650; background: color-mix(in srgb, #10B981 16%, white); color: color-mix(in srgb, #10B981 70%, #1E293B); white-space: nowrap; } .ds-row-meta { color: color-mix(in srgb, #1E293B 64%, #F8FAFC); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-row-pay { font-size: 0.86rem; font-weight: 650; white-space: nowrap; } .ds-row-chevron { color: color-mix(in srgb, #1E293B 64%, #F8FAFC); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Directory search with leading icon.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-search-icon\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20 16.5 16.5\"/></svg><input class=\"ds-input\" type=\"search\" placeholder=\"搜尋科目、標題、地區…\"/></label>",
+      "css": ".ds-search { position: relative; display: block; } .ds-search-icon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: color-mix(in srgb, #1E293B 64%, #F8FAFC); pointer-events: none; } .ds-input { width: 100%; font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; font-size: 16px; color: #1E293B; background: #FFFFFF; border: 1px solid color-mix(in srgb, #1E293B 22%, #F8FAFC); border-radius: 12px; padding: 11px 12px 11px 42px; caret-color: #2563EB; } .ds-input::placeholder { color: color-mix(in srgb, #1E293B 64%, #F8FAFC); } .ds-input:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent); }"
+    },
+    {
+      "name": "Choice Card",
+      "kind": "custom",
+      "refersTo": "choice",
+      "description": "Submit identity choice. Selected uses the blue focus ring.",
+      "html": "<button class=\"ds-choice\" type=\"button\" aria-pressed=\"true\"><strong>我要搵老師</strong><span>刊登學生個案，等導師搵到你。</span></button>",
+      "css": ".ds-choice { width: 100%; text-align: left; background: #FFFFFF; border: 1.5px solid #2563EB; border-radius: 18px; padding: 16px; color: #1E293B; display: grid; gap: 4px; font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; cursor: pointer; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent); } .ds-choice strong { font-size: 1.05rem; letter-spacing: -0.03em; } .ds-choice span { color: color-mix(in srgb, #1E293B 64%, #F8FAFC); font-size: 0.9rem; } .ds-choice:hover { border-color: #2563EB; } .ds-choice:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, #2563EB 35%, transparent); }"
+    },
+    {
+      "name": "Contact Box",
+      "kind": "card",
+      "refersTo": "contact-box",
+      "description": "Revealed contact after 顯示聯絡. Growth Teal tint.",
+      "html": "<dl class=\"ds-contact\"><dt>已顯示聯絡</dt><dd>whatsapp +852 9000 0000</dd></dl>",
+      "css": ".ds-contact { display: grid; gap: 4px; margin: 0; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, #10B981 12%, white); border: 1px solid color-mix(in srgb, #10B981 28%, color-mix(in srgb, #1E293B 12%, #F8FAFC)); font-family: \"PingFang HK\", \"PingFang TC\", \"Noto Sans TC\", -apple-system, sans-serif; color: #1E293B; } .ds-contact dt { color: color-mix(in srgb, #10B981 55%, #1E293B); font-size: 0.8rem; } .ds-contact dd { margin: 0; font-weight: 650; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Light Case Board",
+    "overview": "The Light Case Board is a calm, phone-first workspace: a Linktree-style column of cases on Light BG, Deep Navy type, and one Primary Blue action. The row is the product. Search, type chips, and a single filter stay secondary. Posting lives on one blue FAB. The lockup (K-with-arrow mark + Kasefy + 幫補習老師穩定搵 case) is the only brand moment on the list.\n\nPersonality is direct and quiet. White cards sit on a cool slate ground with a soft navy-tinted lift — not cream paper, not a marketing hero. Energy Coral is a pinpoint: the word “case” in the tagline and the student-case pills. Growth Teal marks tutor offers, success, and revealed contact. Learning Gold exists only as the spark on the mark.\n\nThe system rejects the previous cream / serif / ink / green look. Chrome is Traditional Chinese (Hong Kong) from `app/copy/zh-HK.ts`; listing titles and body may be whatever the poster wrote. Keyboard focus is a 3px Primary Blue ring. Motion is a short lift on tappable rows, and it stops when the visitor prefers reduced motion.",
+    "keyCharacteristics": [
+      "Centered ~440px list; the submit form widens to 880px (copy left, controls right)",
+      "One Primary Blue action language (FAB, 繼續, 提交審核, 顯示聯絡)",
+      "Coral on “case” and student pills; teal on tutor pills and success / revealed contact",
+      "Gold only on the mark spark",
+      "CJK stack: PingFang HK / PingFang TC / Noto Sans TC / -apple-system",
+      "Card 18px, buttons 14px, inputs 12px, chips / FAB 999px",
+      "Navy-tinted card shadow; blue glow on the FAB",
+      "No English chrome"
+    ],
+    "rules": [
+      { "name": "The One Blue Action Rule", "body": "Primary Blue is the action. It is not chrome, not a pill, not a background.", "section": "colors" },
+      { "name": "The Coral Case Rule", "body": "Energy Coral is reserved for the word “case” and student-case pills. It is not a second brand fill.", "section": "colors" },
+      { "name": "The Gold Spark Rule", "body": "Learning Gold appears only on the mark spark, never as a large fill.", "section": "colors" },
+      { "name": "The One Stack Rule", "body": "Every surface uses PingFang HK / PingFang TC / Noto Sans TC / -apple-system. Do not introduce a serif or a Latin display face.", "section": "typography" },
+      { "name": "The Cantonese Chrome Rule", "body": "Interface words live in `app/copy/zh-HK.ts`. Do not add English chrome. Listing content may stay in the poster’s language.", "section": "typography" },
+      { "name": "The Soft Navy Lift Rule", "body": "Shadows are navy-tinted and diffuse. No hard offset, no black slab, no neobrutalist outline.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the directory in a centered ~440px column with stacked rows and one blue FAB.",
+      "Do widen only the submit shell to 880px at `min-width: 880px`, copy left and controls right.",
+      "Do use Primary Blue for FAB, 繼續, 提交審核, and 顯示聯絡 — and almost nowhere else as a fill.",
+      "Do color the word “case” in the tagline with Energy Coral, and student pills with the coral tint pair.",
+      "Do color tutor pills and revealed contact / success with Growth Teal tints.",
+      "Do pull chrome copy from `app/copy/zh-HK.ts` in zh-HK.",
+      "Do use the K-with-arrow mark (coral / blue / teal / gold spark), 64px on home and 40px compact."
+    ],
+    "donts": [
+      "Don't bring back cream grounds, serif type, ink greens, or the book-and-K mark.",
+      "Don't use Learning Gold as a chip, button, banner, or large fill.",
+      "Don't make Energy Coral a second primary or a page background.",
+      "Don't add English chrome (Home, Submit, Contact, Filter as UI labels).",
+      "Don't stretch the case list into a multi-column classifieds grid.",
+      "Don't use hard offset shadows or black drop shadows.",
+      "Don't invent kickers or eyebrows above headings; the form’s `n / 5 · step` line is progress, not a section label."
+    ]
+  }
+}
