@@ -10,8 +10,9 @@ import {
   type Submission,
 } from "../models/listing";
 
-const SHEET_RANGE = "Listings!A:V";
+const SHEET_RANGE = "Listings!A:W";
 const CACHE_KEY = new Request("https://kaseform.internal/listings");
+const CACHE_VERSION_HEADER = "x-kaseform-listings-hash";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const TEST_TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
@@ -111,30 +112,70 @@ function defaultCache(): Cache {
   return (caches as CacheStorage & { default: Cache }).default;
 }
 
-async function readSheetRows(env: SheetEnv): Promise<string[][]> {
-  const cache = defaultCache();
-  const cached = await cache.match(CACHE_KEY);
-  if (cached) {
-    const payload = await cached.json() as { values?: string[][] };
-    return payload.values ?? [];
-  }
+let listingsFetchInFlight: Promise<string[][]> | null = null;
 
+async function hashSheetValues(values: string[][]): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(values)),
+  );
+  return bytesToBase64Url(new Uint8Array(digest));
+}
+
+async function readCachedSheetRows(cache: Cache): Promise<{ values: string[][]; hash: string } | null> {
+  const cached = await cache.match(CACHE_KEY);
+  if (!cached) return null;
+  const payload = await cached.json() as { values?: string[][] };
+  const hash = cached.headers.get(CACHE_VERSION_HEADER) ?? "";
+  return { values: payload.values ?? [], hash };
+}
+
+async function fetchSheetRowsFromGoogle(env: SheetEnv): Promise<string[][]> {
   const response = await sheetsFetch(env, `/values/${encodeURIComponent(SHEET_RANGE)}`);
   if (!response.ok) {
     throw new Error(`Google Sheets read failed (${response.status})`);
   }
   const payload = await response.json() as { values?: string[][] };
-  const body = JSON.stringify({ values: payload.values ?? [] });
+  return payload.values ?? [];
+}
+
+async function readSheetRowsUncached(env: SheetEnv): Promise<string[][]> {
+  const cache = defaultCache();
+  let values: string[][];
+
+  try {
+    values = await fetchSheetRowsFromGoogle(env);
+  } catch (error) {
+    const cached = await readCachedSheetRows(cache);
+    if (cached) return cached.values;
+    throw error;
+  }
+
+  const hash = await hashSheetValues(values);
+  const cached = await readCachedSheetRows(cache);
+  if (cached?.hash === hash) {
+    return cached.values;
+  }
+
   await cache.put(
     CACHE_KEY,
-    new Response(body, {
+    new Response(JSON.stringify({ values }), {
       headers: {
         "Content-Type": "application/json",
-        "Cache-Control": "s-maxage=300",
+        [CACHE_VERSION_HEADER]: hash,
       },
     }),
   );
-  return payload.values ?? [];
+  return values;
+}
+
+async function readSheetRows(env: SheetEnv): Promise<string[][]> {
+  if (!listingsFetchInFlight) {
+    listingsFetchInFlight = readSheetRowsUncached(env).finally(() => {
+      listingsFetchInFlight = null;
+    });
+  }
+  return listingsFetchInFlight;
 }
 
 async function invalidateListingsCache(): Promise<void> {
