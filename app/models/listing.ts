@@ -7,11 +7,13 @@ export const DISTRICTS = ["中西區", "東區", "南區", "灣仔", "油尖旺"
 export const CONTACT_INFO_TYPES = ["WhatsApp", "Instagram", "Threads", "WeChat"] as const;
 export const DATE_AVAILABLE_TYPES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export const TIME_SLOTS = ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"] as const;
+export const SUBJECT_TYPES = ["高中DSE英文", "高中DSE中文", "高中DSE數學", "高中DSE物理", "高中DSE化學", "高中DSE M1", "高中DSE M2", "高中DSE生物", "高中DSE中史", "高中DSE世界歷史", "高中DSE地理", "高中DSE經濟", "高中DSE英國文學", "高中DSE其他科目", "初中DSE英文", "初中DSE中文", "初中DSE數學", "初中DSE通識", "初中DSE其他科目", "小學全科", "小學英文", "小學中文", "小學數學", "小學其他科目", "IELTS", "SAT", "其他科目"] as const;
+export const LEVEL_TYPES = ["初中", "高中", "大學", "其他"] as const;
 
-// Order matches spreadsheet columns A to P
+// Order matches spreadsheet column order (keep in sync with ListingSchema)
 export const COLUMNS = [
-  "id", "slug", "type", "status", "title", "subject",
-  "level", "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "last_active", "created_at",
+  "id", "slug", "type", "status", "title", "subject", "other_subjects", "level", "other_levels",
+  "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "last_active", "created_at",
 ] as const;
 
 const text = z.string().trim();
@@ -23,8 +25,10 @@ export const ListingSchema = z.object({
   type: keyword.pipe(z.enum(LISTING_TYPES)),
   status: keyword.pipe(z.enum(STATUSES)),
   title: text.min(1),
-  subject: text,
-  level: text,
+  subject: text.pipe(z.enum(SUBJECT_TYPES)),
+  other_subjects: text,
+  level: text.pipe(z.enum(LEVEL_TYPES)),
+  other_levels: text,
   mode: keyword.pipe(z.enum(MODES)),
   budget: text,
   district: keyword.pipe(z.enum(DISTRICTS)),
@@ -46,8 +50,10 @@ export type PublicListing = Omit<Listing, "contact_info" | "status" | "last_acti
 export const SubmissionSchema = z.object({
   type: z.enum(LISTING_TYPES),
   title: text.min(10, "Use at least 10 characters").max(120),
-  subject: text.min(2).max(50),
-  level: text.min(1).max(50),
+  subject: z.enum(SUBJECT_TYPES),
+  other_subjects: text.min(2).max(50),
+  level: z.enum(LEVEL_TYPES),
+  other_levels: text.min(2).max(50),
   mode: z.enum(MODES),
   budget: text.max(50),
   district: z.enum(DISTRICTS),
@@ -82,8 +88,8 @@ export function listingToRow(listing: Listing): string[] {
 // An allowlist: a new private column stays private unless you add it here
 export function toPublic(l: Listing): PublicListing {
   return {
-    id: l.id, slug: l.slug, type: l.type, title: l.title, subject: l.subject,
-    level: l.level, mode: l.mode, budget: l.budget, district: l.district, location: l.location, rate: l.rate,
+    id: l.id, slug: l.slug, type: l.type, title: l.title, subject: l.subject, other_subjects: l.other_subjects,
+    level: l.level, other_levels: l.other_levels, mode: l.mode, budget: l.budget, district: l.district, location: l.location, rate: l.rate,
     description: l.description, contact_info_type: l.contact_info_type, date_available: l.date_available, time_slot: l.time_slot, created_at: l.created_at,
   };
 }
@@ -104,8 +110,10 @@ export function listingFromSubmission(submission: Submission, id: string, now: s
     type: submission.type,
     status: "pending",
     title: submission.title,
-    subject: submission.subject,
+    subject: submission.subject as typeof SUBJECT_TYPES[number],
+    other_subjects: submission.other_subjects || "",
     level: submission.level,
+    other_levels: submission.other_levels || "",
     mode: submission.mode,
     budget,
     district: submission.district,

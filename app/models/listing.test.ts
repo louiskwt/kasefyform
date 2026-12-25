@@ -3,7 +3,8 @@ import { listingFromSubmission, rowToListing, slugify, toPublic } from "./listin
 
 const row = [
   "a1", "tutor-a1", "full-time tutor", "Approved ", "Math tutor",
-  "Math", "IB", "線上 1對1", "$300", "中西區", "Online", "$300",
+  "高中DSE數學", "", "高中", "",
+  "線上 1對1", "$300", "中西區", "Online", "$300",
   "Details for this listing", "secret@example.com", "WhatsApp", "Monday", "09:00",
   "2026-12-25T00:00:00.000Z", "2026-12-25T00:00:00.000Z",
 ];
@@ -27,8 +28,10 @@ describe("listing model", () => {
     const listing = listingFromSubmission({
       type: "student",
       title: "Need IB Higher Level Math Tutor",
-      subject: "Mathematics",
-      level: "IB",
+      subject: "高中DSE數學",
+      level: "高中",
+      other_levels: "",
+      other_subjects: "",
       mode: "線上 1對1",
       budget: "$300 - $400 / hr",
       district: "中西區",
