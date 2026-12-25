@@ -598,7 +598,7 @@ export function formatDurationMinutes(totalMinutes: number): string {
 export function formatDurationStored(raw: string): string {
   const minutes = parseDurationStored(raw);
   if (minutes === null) return "";
-  return formatDurationMinutes(minutes);
+  return `每堂：${formatDurationMinutes(minutes)}`;
 }
 
 export function createdAtSortKey(iso: string): number {
