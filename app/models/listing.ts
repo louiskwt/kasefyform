@@ -4,11 +4,14 @@ export const LISTING_TYPES = ["student", "full-time tutor", "part-time tutor"] a
 export const STATUSES = ["pending", "approved", "closed"] as const;
 export const MODES = ["線上 1對1", "線上小組", "1對1 不上門", "1對1 上門", "小組補習", "補習社小班"] as const;
 export const DISTRICTS = ["中西區", "東區", "南區", "灣仔", "油尖旺", "深水埗", "九龍城", "黃大仙", "觀塘", "葵青", "荃灣", "屯門", "元朗", "北區", "大埔", "沙田", "西貢", "離島"] as const;
+export const CONTACT_INFO_TYPES = ["WhatsApp", "Instagram", "Threads", "WeChat"] as const;
+export const DATE_AVAILABLE_TYPES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+export const TIME_SLOTS = ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"] as const;
 
 // Order matches spreadsheet columns A to P
 export const COLUMNS = [
   "id", "slug", "type", "status", "title", "subject",
-  "level", "mode", "budget", "district", "location", "rate", "description", "contact_info", "last_active", "created_at",
+  "level", "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "last_active", "created_at",
 ] as const;
 
 const text = z.string().trim();
@@ -29,6 +32,9 @@ export const ListingSchema = z.object({
   rate: text,
   description: text,
   contact_info: text,
+  contact_info_type: text.pipe(z.enum(CONTACT_INFO_TYPES)),
+  date_available: text.pipe(z.enum(DATE_AVAILABLE_TYPES)),
+  time_slot: text.pipe(z.enum(TIME_SLOTS)),
   last_active: text,
   created_at: text,
 });
@@ -49,6 +55,9 @@ export const SubmissionSchema = z.object({
   rate: text.max(50),
   description: text.min(30, "Use at least 30 characters").max(2000),
   contact_info: text.min(5).max(100),
+  contact_info_type: z.enum(CONTACT_INFO_TYPES).default("WhatsApp"),
+  date_available: z.enum(DATE_AVAILABLE_TYPES).default("Monday"),
+  time_slot: z.enum(TIME_SLOTS).default("09:00"),
 }).superRefine((value, ctx) => {
   if (value.type === "student" && value.budget.length < 1) {
     ctx.addIssue({ code: "custom", path: ["budget"], message: "Enter a budget" });
@@ -75,7 +84,7 @@ export function toPublic(l: Listing): PublicListing {
   return {
     id: l.id, slug: l.slug, type: l.type, title: l.title, subject: l.subject,
     level: l.level, mode: l.mode, budget: l.budget, district: l.district, location: l.location, rate: l.rate,
-    description: l.description, created_at: l.created_at,
+    description: l.description, contact_info_type: l.contact_info_type, date_available: l.date_available, time_slot: l.time_slot, created_at: l.created_at,
   };
 }
 
@@ -104,6 +113,9 @@ export function listingFromSubmission(submission: Submission, id: string, now: s
     rate,
     description: submission.description,
     contact_info: submission.contact_info,
+    contact_info_type: submission.contact_info_type,
+    date_available: submission.date_available,
+    time_slot: submission.time_slot,
     last_active: now,
     created_at: now,
   };
