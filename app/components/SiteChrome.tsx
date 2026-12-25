@@ -34,8 +34,6 @@ export function SiteChrome({
           <a href={copy.footer.threads} rel="noopener noreferrer" target="_blank">Threads</a>
           <span className="footer-dot" aria-hidden="true">·</span>
           <a href={copy.footer.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp</a>
-          <span className="footer-dot" aria-hidden="true">·</span>
-          <a href={`mailto:${copy.footer.email}`}>{copy.footer.email}</a>
         </nav>
       </footer>
       {withFab ? (

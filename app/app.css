@@ -1090,6 +1090,12 @@ button[type="submit"]:disabled {
   margin-top: 28px;
   padding-top: 14px;
   border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  /* keep it at the bottom of the page */
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
 }
 
 .footer-inline {
