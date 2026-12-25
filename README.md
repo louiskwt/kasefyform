@@ -9,7 +9,7 @@ A tutoring listing app for independent tutors to find cases.
 3. Keep a tab named `Listings` with these headers in row 1:
 
 ```
-id, slug, type, status, title, subject, other_subjects, level, other_levels, mode, budget, district, location, rate, description, contact_info, contact_info_type, date_available, time_slot, duration, last_active, created_at
+id, slug, type, status, title, subject, other_subjects, level, other_levels, mode, budget, district, location, rate, description, contact_info, contact_info_type, date_available, time_slot, duration, consented, last_active, created_at
 ```
 
 4. Install and run:

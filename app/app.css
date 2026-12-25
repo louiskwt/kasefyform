@@ -1077,6 +1077,60 @@ button[type="submit"]:disabled {
   gap: 14px;
 }
 
+.contact-public-subtag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--warn) 22%, var(--line));
+  border-radius: 10px;
+}
+
+.consent-dialog {
+  margin: auto;
+  padding: 0;
+  max-width: min(22rem, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--navy);
+}
+
+.consent-dialog::backdrop {
+  background: color-mix(in srgb, var(--navy) 35%, transparent);
+}
+
+.consent-dialog-inner {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.consent-dialog-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.consent-dialog-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.consent-dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
 .gms {
   display: grid;
   gap: 6px;

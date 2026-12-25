@@ -71,7 +71,7 @@ export default function SubmitPage({ loaderData }: Route.ComponentProps) {
   const ok = Boolean(actionData && "ok" in actionData && actionData.ok);
 
   return (
-    <SiteChrome withClose compactBrand wide>
+    <SiteChrome withClose hideFooter compactBrand wide>
       <SubmitForm siteKey={loaderData.siteKey} errors={errors} ok={ok} />
     </SiteChrome>
   );

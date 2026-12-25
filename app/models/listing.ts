@@ -120,7 +120,7 @@ export type ContactReveal = { type: (typeof CONTACT_INFO_TYPES)[number]; info: s
 // Order matches spreadsheet column order (keep in sync with ListingSchema)
 export const COLUMNS = [
   "id", "slug", "type", "status", "title", "subject", "other_subjects", "level", "other_levels",
-  "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "duration", "last_active", "created_at",
+  "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "duration", "consented", "last_active", "created_at",
 ] as const;
 
 const text = z.string().trim();
@@ -354,6 +354,12 @@ function validateTimeSlotColumn(raw: string, ctx: z.RefinementCtx, optional: boo
   }
 }
 
+function normalizeConsented(raw: unknown): "TRUE" | "FALSE" {
+  const canon = String(raw ?? "").trim().toLowerCase();
+  if (canon === "true" || canon === "1" || canon === "yes") return "TRUE";
+  return "FALSE";
+}
+
 function normalizeContactInfoType(raw: unknown): (typeof CONTACT_INFO_TYPES)[number] {
   const trimmed = String(raw ?? "").trim();
   const canon = trimmed.toLowerCase();
@@ -395,13 +401,14 @@ export const ListingSchema = z.object({
   date_available: multiEnumColumnOptional(DATE_AVAILABLE_TYPES),
   time_slot: text.superRefine((raw, ctx) => validateTimeSlotColumn(raw, ctx, true)),
   duration: text,
+  consented: z.preprocess((raw) => normalizeConsented(raw), z.enum(["TRUE", "FALSE"])),
   last_active: text,
   created_at: text,
 });
 
 export type Listing = z.infer<typeof ListingSchema>;
 export type ListingType = Listing["type"];
-export type PublicListing = Omit<Listing, "contact_info" | "status" | "last_active">;
+export type PublicListing = Omit<Listing, "contact_info" | "status" | "last_active" | "consented">;
 
 const subjectArray = z.array(z.enum(SUBJECT_TYPES)).min(1, "Pick at least one subject");
 const districtArray = z.array(z.enum(DISTRICTS)).min(1, "Pick at least one district");
@@ -472,8 +479,17 @@ export const SubmissionSchema = z.object({
 });
 export type Submission = z.infer<typeof SubmissionSchema>;
 
+/** Legacy rows before `consented` column: shift trailing timestamps into place. */
+function normalizeSheetRow(row: string[]): string[] {
+  if (row.length !== COLUMNS.length - 1) return row;
+  const withoutConsented = COLUMNS.filter((name) => name !== "consented");
+  const record = Object.fromEntries(withoutConsented.map((name, i) => [name, row[i] ?? ""]));
+  return COLUMNS.map((name) => (name === "consented" ? "" : record[name] ?? ""));
+}
+
 export function rowToListing(row: string[]): Listing | null {
-  const record = Object.fromEntries(COLUMNS.map((name, i) => [name, row[i] ?? ""]));
+  const normalized = normalizeSheetRow(row);
+  const record = Object.fromEntries(COLUMNS.map((name, i) => [name, normalized[i] ?? ""]));
   const result = ListingSchema.safeParse(record);
   return result.success ? result.data : null;
 }
@@ -522,6 +538,7 @@ export function listingFromSubmission(submission: Submission, id: string, now: s
     contact_info_type: submission.contact_info_type,
     ...encodeAvailability(submission.availability),
     duration: String(durationMinutes),
+    consented: "TRUE",
     last_active: now,
     created_at: now,
   };

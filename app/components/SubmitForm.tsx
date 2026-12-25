@@ -64,6 +64,8 @@ export function SubmitForm({
   const [localError, setLocalError] = useState<string | null>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const consentDialogRef = useRef<HTMLDialogElement>(null);
   const isStudent = type === "student";
   const stepIndex = STEPS.indexOf(step);
   const submitting = navigation.state !== "idle";
@@ -196,6 +198,36 @@ export function SubmitForm({
     setStep(next);
   }
 
+  function openConsentDialog() {
+    const message = validateStep("preview", {
+      title,
+      subjects,
+      otherSubjects,
+      levels,
+      otherLevels,
+      modes,
+      districts,
+      availability,
+      budget,
+      rate,
+      durationHours,
+      durationMinutes,
+      contact,
+      isStudent,
+    });
+    if (message) {
+      setLocalError(message);
+      return;
+    }
+    setLocalError(null);
+    consentDialogRef.current?.showModal();
+  }
+
+  function confirmConsentAndSubmit() {
+    consentDialogRef.current?.close();
+    formRef.current?.requestSubmit();
+  }
+
   const formError = errors?.form?.[0] ?? errors?.["cf-turnstile-response"]?.[0];
   const shownError = localError
     ?? formError
@@ -209,7 +241,7 @@ export function SubmitForm({
   }[contactType];
 
   return (
-    <Form className="wizard" method="post">
+    <Form ref={formRef} className="wizard" method="post">
       <MotionHidden step={step} name="subject" values={subjects} activeStep="course" />
       <MotionHidden step={step} name="level" values={levels} activeStep="course" />
       <MotionHidden step={step} name="mode" values={modes} activeStep="course" />
@@ -540,7 +572,9 @@ export function SubmitForm({
                   maxLength={100}
                   placeholder={contactPlaceholder}
                 />
-                <span className="lede">{copy.form.fields.contactHint}</span>
+                <span className="contact-public-subtag" role="note">
+                  {copy.form.fields.contactPublicWarning}
+                </span>
               </label>
             </div>
             <div ref={widgetRef} />
@@ -570,7 +604,7 @@ export function SubmitForm({
             </button>
           )}
           {step === "preview" ? (
-            <button type="submit" disabled={submitting}>
+            <button type="button" className="btn-primary" disabled={submitting} onClick={openConsentDialog}>
               {submitting ? copy.form.submitting : copy.form.submit}
             </button>
           ) : (
@@ -580,6 +614,27 @@ export function SubmitForm({
           )}
         </div>
       </div>
+
+      <dialog
+        ref={consentDialogRef}
+        className="consent-dialog"
+        aria-labelledby="consent-dialog-title"
+      >
+        <form method="dialog" className="consent-dialog-inner">
+          <h2 id="consent-dialog-title" className="consent-dialog-title">
+            {copy.form.consent.title}
+          </h2>
+          <p className="consent-dialog-body">{copy.form.consent.body}</p>
+          <div className="consent-dialog-actions">
+            <button type="button" className="btn-ghost" onClick={() => consentDialogRef.current?.close()}>
+              {copy.form.consent.cancel}
+            </button>
+            <button type="button" className="btn-primary" disabled={submitting} onClick={confirmConsentAndSubmit}>
+              {copy.form.consent.confirm}
+            </button>
+          </div>
+        </form>
+      </dialog>
     </Form>
   );
 }

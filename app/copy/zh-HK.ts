@@ -79,7 +79,7 @@ export const copy = {
       logistics: "地區同價錢會顯示喺個案列；可上課日子同時段只會喺個案頁顯示。",
       student_details: "講吓時間、程度、期望。",
       tutor_details: "講吓你嘅背景、教學經驗、教學方法。",
-      preview: "核對一次。聯絡方式只會喺對方點「顯示聯絡」之後先出現。",
+      preview: "核對一次，確認無誤就可以提交審核。",
     },
     fields: {
       title: "標題",
@@ -136,7 +136,7 @@ export const copy = {
       contactPhInstagram: "Instagram 用戶名稱",
       contactPhThreads: "Threads 用戶名稱",
       contactPhWeChat: "WeChat ID",
-      contactHint: "唔會公開顯示，對方要主動揭開先睇到。",
+      contactPublicWarning: "聯絡資料會公開俾其他 Kasefy 用戶揭開，請用你唔介意分享嘅帳號或電話。",
       selectPlaceholder: "請選擇",
       groupSelect: {
         primaryLevels: "小學所有年級",
@@ -181,6 +181,12 @@ export const copy = {
     back: "上一頁",
     submit: "提交審核",
     submitting: "提交緊…",
+    consent: {
+      title: "確認提交",
+      body: "提交申請代表你同意提供你的個人聯絡資料，並讓 Kasefy 及 其他 Kasefy 用戶聯絡你。我們不會把你的資料主動轉介或出售給第三方人士。",
+      cancel: "取消",
+      confirm: "同意並提交",
+    },
     edit: "修改",
     previewCard: "列表預覽",
     recap: "刊登內容",

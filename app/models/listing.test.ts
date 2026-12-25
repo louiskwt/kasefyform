@@ -25,7 +25,7 @@ const row = [
   "高中DSE數學, 高中DSE物理", "額外科目", "中五, 大專", "",
   "線上 1對1", "$300", "中西區, 灣仔", "Online", "$300",
   "Details for this listing", "91234567", "WhatsApp", "Monday, Friday", "Monday@09:00,Friday@18:00", "90",
-  "2026-12-25T00:00:00.000Z", "2026-12-25T00:00:00.000Z",
+  "FALSE", "2026-12-25T00:00:00.000Z", "2026-12-25T00:00:00.000Z",
 ];
 
 describe("listing model", () => {
@@ -34,6 +34,13 @@ describe("listing model", () => {
     expect(listing?.status).toBe("approved");
     expect(splitMulti(listing!.subject)).toEqual(["高中DSE數學", "高中DSE物理"]);
     expect(listing?.duration).toBe("90");
+    expect(listing?.consented).toBe("FALSE");
+  });
+  it("parses legacy rows without consented column", () => {
+    const legacy = row.slice(0, 20).concat(row.slice(21));
+    const listing = rowToListing(legacy);
+    expect(listing?.consented).toBe("FALSE");
+    expect(listing?.last_active).toBe("2026-12-25T00:00:00.000Z");
   });
   it("rejects an unknown type", () => {
     expect(rowToListing(["a1", "s", "oops"])).toBeNull();
@@ -70,6 +77,7 @@ describe("listing model", () => {
     expect(listing.slug).toBe("student-x8k29a");
     expect(listing.rate).toBe("$300–$400 每小時");
     expect(listing.duration).toBe("90");
+    expect(listing.consented).toBe("TRUE");
     expect(listing.subject).toBe(joinMulti(["高中DSE數學"]));
     expect(listing.mode).toBe("線上 1對1");
   });
@@ -125,6 +133,11 @@ describe("listing model", () => {
   it("builds WhatsApp link with HK prefix", () => {
     const { href } = buildContactHref("WhatsApp", "91234567", "Test case");
     expect(href).toMatch(/^https:\/\/wa\.me\/85291234567\?text=/);
+  });
+  it("builds Threads profile link", () => {
+    const { href, label } = buildContactHref("Threads", "@karl_kasefy_hk", "Test case");
+    expect(href).toBe("https://www.threads.net/@karl_kasefy_hk");
+    expect(label).toBe("@karl_kasefy_hk");
   });
   it("filters subject groups by student level", () => {
     expect(subjectGroupsForLevels(["小四"]).map((g) => g.label)).toEqual(["小學"]);

@@ -7,12 +7,14 @@ export function SiteChrome({
   children,
   withFab = false,
   withClose = false,
+  hideFooter = false,
   compactBrand = false,
   wide = false,
 }: {
   children: React.ReactNode;
   withFab?: boolean;
   withClose?: boolean;
+  hideFooter?: boolean;
   compactBrand?: boolean;
   wide?: boolean;
 }) {
@@ -27,15 +29,17 @@ export function SiteChrome({
         ) : null}
       </header>
       {children}
-      <footer className="site-footer">
-        <nav className="footer-inline" aria-label={copy.footer.socialHeading}>
-          <a href={copy.footer.instagram} rel="noopener noreferrer" target="_blank">Instagram</a>
-          <span className="footer-dot" aria-hidden="true">·</span>
-          <a href={copy.footer.threads} rel="noopener noreferrer" target="_blank">Threads</a>
-          <span className="footer-dot" aria-hidden="true">·</span>
-          <a href={copy.footer.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp</a>
-        </nav>
-      </footer>
+      {!hideFooter ? (
+        <footer className="site-footer">
+          <nav className="footer-inline" aria-label={copy.footer.socialHeading}>
+            <a href={copy.footer.instagram} rel="noopener noreferrer" target="_blank">Instagram</a>
+            <span className="footer-dot" aria-hidden="true">·</span>
+            <a href={copy.footer.threads} rel="noopener noreferrer" target="_blank">Threads</a>
+            <span className="footer-dot" aria-hidden="true">·</span>
+            <a href={copy.footer.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp</a>
+          </nav>
+        </footer>
+      ) : null}
       {withFab ? (
         <Link className="fab" to="/submit" aria-label={copy.home.fab}>
           <IconPlus />
