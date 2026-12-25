@@ -1,6 +1,6 @@
 import { data, useFetcher } from "react-router";
 import { SiteChrome } from "../components/SiteChrome";
-import { IconBack } from "../components/icons";
+import { ContactPlatformIcon, IconBack } from "../components/icons";
 import { cloudflareContext } from "../context";
 import { copy } from "../copy/zh-HK";
 import {
@@ -9,10 +9,20 @@ import {
   formatDayAvailabilityTimes,
   buildContactHref,
   decodeAvailability,
+  formatDurationStored,
+  formatHourlyFee,
   splitMulti,
+  type ContactReveal,
 } from "../models/listing";
 import { getApprovedContact, getApprovedListingBySlug } from "../services/cases.server";
 import type { Route } from "./+types/case";
+
+const CONTACT_ICON_CLASS: Record<ContactReveal["type"], string> = {
+  WhatsApp: "contact-action-icon-whatsapp",
+  Instagram: "contact-action-icon-instagram",
+  Threads: "contact-action-icon-threads",
+  WeChat: "contact-action-icon-wechat",
+};
 
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData?.listing) {
@@ -56,7 +66,9 @@ export default function CasePage({ loaderData }: Route.ComponentProps) {
   const revealing = fetcher.state !== "idle";
   const typeLabel = copy.listingType[listing.type] ?? listing.type;
   const isStudent = listing.type === "student";
-  const pay = listing.rate || listing.budget;
+  const payRaw = listing.rate || listing.budget;
+  const pay = payRaw ? formatHourlyFee(payRaw) : "";
+  const durationLabel = formatDurationStored(listing.duration);
   const subjects = splitMulti(listing.subject);
   const levels = splitMulti(listing.level);
   const districts = splitMulti(listing.district);
@@ -94,6 +106,7 @@ export default function CasePage({ loaderData }: Route.ComponentProps) {
           ))}
           {listing.location ? <span className="pill">{listing.location}</span> : null}
           {pay ? <span className="pill">{pay}</span> : null}
+          {durationLabel ? <span className="pill">{durationLabel}</span> : null}
         </div>
         {byDay.size > 0 ? (
           <section className="availability">
@@ -115,15 +128,28 @@ export default function CasePage({ loaderData }: Route.ComponentProps) {
           </section>
         ) : null}
         {listing.description ? <p className="detail-body">{listing.description}</p> : null}
-        {contactLink ? (
-          <dl className="contact-box">
-            <dt>{copy.case.revealed}</dt>
-            <dd>
-              <a className="contact-link" href={contactLink.href} rel="noopener noreferrer" target="_blank">
-                {copy.case.openContact} · {contactLink.label}
-              </a>
-            </dd>
-          </dl>
+        {contactLink && contact ? (
+          <div className="contact-reveal">
+            <p className="preview-label">{copy.case.contact}</p>
+            <a
+              className="contact-action"
+              href={contactLink.href}
+              rel="noopener noreferrer"
+              target="_blank"
+              aria-label={`${contact.type}，${copy.case.contactTap}`}
+            >
+              <span
+                className={`contact-action-icon ${CONTACT_ICON_CLASS[contact.type]}`}
+                aria-hidden="true"
+              >
+                <ContactPlatformIcon type={contact.type} />
+              </span>
+              <span className="contact-action-text">
+                <span className="contact-action-platform">{contact.type}</span>
+                <span className="contact-action-cta">{copy.case.contactTap}</span>
+              </span>
+            </a>
+          </div>
         ) : (
           <fetcher.Form method="post">
             <input type="hidden" name="intent" value="reveal" />

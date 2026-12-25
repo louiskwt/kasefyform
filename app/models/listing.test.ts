@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   buildContactHref,
+  createdAtSortKey,
   decodeAvailability,
   encodeAvailability,
   formatDayAvailabilityTimes,
+  formatDurationMinutes,
+  formatDurationStored,
+  formatHourlyFee,
   joinMulti,
   listingFromSubmission,
   listingIncludesDistrict,
@@ -20,7 +24,7 @@ const row = [
   "a1", "tutor-a1", "full-time tutor", "Approved ", "Math tutor",
   "高中DSE數學, 高中DSE物理", "額外科目", "中五, 大專", "",
   "線上 1對1", "$300", "中西區, 灣仔", "Online", "$300",
-  "Details for this listing", "91234567", "WhatsApp", "Monday, Friday", "Monday@09:00,Friday@18:00",
+  "Details for this listing", "91234567", "WhatsApp", "Monday, Friday", "Monday@09:00,Friday@18:00", "90",
   "2026-12-25T00:00:00.000Z", "2026-12-25T00:00:00.000Z",
 ];
 
@@ -29,6 +33,7 @@ describe("listing model", () => {
     const listing = rowToListing(row);
     expect(listing?.status).toBe("approved");
     expect(splitMulti(listing!.subject)).toEqual(["高中DSE數學", "高中DSE物理"]);
+    expect(listing?.duration).toBe("90");
   });
   it("rejects an unknown type", () => {
     expect(rowToListing(["a1", "s", "oops"])).toBeNull();
@@ -58,10 +63,13 @@ describe("listing model", () => {
       contact_info: "91234567",
       contact_info_type: "WhatsApp",
       availability: [{ day: "Monday", time: "09:00" }],
+      duration_hours: 1,
+      duration_minutes: 30,
     }, "x8k29a", "2026-12-25T00:00:00.000Z");
     expect(listing.status).toBe("pending");
     expect(listing.slug).toBe("student-x8k29a");
-    expect(listing.rate).toBe("$300 - $400 / hr");
+    expect(listing.rate).toBe("$300–$400 每小時");
+    expect(listing.duration).toBe("90");
     expect(listing.subject).toBe(joinMulti(["高中DSE數學"]));
     expect(listing.mode).toBe("線上 1對1");
   });
@@ -82,6 +90,8 @@ describe("listing model", () => {
       contact_info: "91234567",
       contact_info_type: "WhatsApp",
       availability: [{ day: "Monday", time: "09:00" }],
+      duration_hours: 1,
+      duration_minutes: 0,
     });
     expect(result.success).toBe(false);
   });
@@ -126,5 +136,23 @@ describe("listing model", () => {
     expect(listingIncludesDistrict("全港島", "灣仔")).toBe(true);
     expect(listingIncludesDistrict("全九龍", "觀塘")).toBe(true);
     expect(listingIncludesDistrict("全港島", "沙田")).toBe(false);
+  });
+  it("normalises hourly fees for display", () => {
+    expect(formatHourlyFee("250")).toBe("$250 每小時");
+    expect(formatHourlyFee("$350 / 小時")).toBe("$350 每小時");
+    expect(formatHourlyFee("$300 – $400 / 小時")).toBe("$300–$400 每小時");
+    expect(formatHourlyFee("not a price")).toBe("not a price");
+  });
+  it("formats stored duration minutes", () => {
+    expect(formatDurationMinutes(90)).toBe("1小時30分鐘");
+    expect(formatDurationMinutes(45)).toBe("45分鐘");
+    expect(formatDurationMinutes(120)).toBe("2小時");
+    expect(formatDurationStored("90")).toBe("1小時30分鐘");
+  });
+  it("sorts created_at keys for newest-first", () => {
+    expect(createdAtSortKey("2026-12-26T00:00:00.000Z")).toBeGreaterThan(
+      createdAtSortKey("2026-12-25T00:00:00.000Z"),
+    );
+    expect(createdAtSortKey("")).toBe(0);
   });
 });

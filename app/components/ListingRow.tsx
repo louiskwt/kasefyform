@@ -1,6 +1,12 @@
 import { Link } from "react-router";
 import { copy } from "../copy/zh-HK";
-import { displayMulti, type ListingType } from "../models/listing";
+import {
+  displayMulti,
+  formatDurationMinutes,
+  formatDurationStored,
+  formatHourlyFee,
+  type ListingType,
+} from "../models/listing";
 import { IconChevron } from "./icons";
 
 export type ListingRowData = {
@@ -11,6 +17,9 @@ export type ListingRowData = {
   district?: string;
   rate?: string;
   budget?: string;
+  duration?: string;
+  /** Preview form state: total minutes before sheet storage */
+  durationMinutes?: number;
 };
 
 export function ListingRow({
@@ -21,25 +30,37 @@ export function ListingRow({
   to?: string;
 }) {
   const isStudent = listing.type === "student";
-  const pay = listing.rate || listing.budget;
+  const payRaw = listing.rate || listing.budget;
+  const pay = payRaw ? formatHourlyFee(payRaw) : "";
+  const durationLabel = listing.durationMinutes != null && listing.durationMinutes > 0
+    ? formatDurationMinutes(listing.durationMinutes)
+    : listing.duration
+      ? formatDurationStored(listing.duration)
+      : "";
   const typeLabel = copy.listingType[listing.type] ?? listing.type;
   const subject = listing.subject ? displayMulti(listing.subject) : "";
   const level = listing.level ? displayMulti(listing.level) : "";
   const district = listing.district ? displayMulti(listing.district) : "";
-  const meta = [subject, level, district].filter(Boolean);
+  const subjectLevel = [subject, level].filter(Boolean).join(" · ");
 
   const inner = (
-    <>
-      <span className="row-main">
-        <span className="row-title">{listing.title || "—"}</span>
-        <span className="row-sub">
-          <span className={`type-pill ${isStudent ? "type-student" : "type-tutor"}`}>{typeLabel}</span>
-          {meta.length ? <span className="row-meta">{meta.join(" · ")}</span> : null}
-        </span>
-      </span>
-      {pay ? <span className="row-pay">{pay}</span> : null}
+  <>
+    <span className="row-header">
+      <span className="row-title">{listing.title || "—"}</span>
       {to ? <IconChevron className="row-chevron" /> : null}
-    </>
+    </span>
+    <span className="row-sub">
+      <span className={`type-pill ${isStudent ? "type-student" : "type-tutor"}`}>{typeLabel}</span>
+      {subjectLevel ? <span className="row-meta">{subjectLevel}</span> : null}
+    </span>
+    {district ? <span className="row-district">{district}</span> : null}
+    {pay || durationLabel ? (
+      <span className="row-footer">
+        {pay ? <span className="row-pay">{pay}</span> : <span />}
+        {durationLabel ? <span className="row-duration">{durationLabel}</span> : null}
+      </span>
+    ) : null}
+  </>
   );
 
   if (to) {

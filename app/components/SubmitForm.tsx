@@ -15,6 +15,8 @@ import {
   SUBJECT_TYPES,
   allowedSubjectValues,
   formatAvailabilitySummary,
+  formatDurationMinutes,
+  formatHourlyFee,
   subjectGroupsForLevels,
   type AvailabilitySlot,
   type ListingType,
@@ -54,6 +56,8 @@ export function SubmitForm({
   const [availability, setAvailability] = useState<AvailabilitySlot[]>([]);
   const [budget, setBudget] = useState("");
   const [rate, setRate] = useState("");
+  const [durationHours, setDurationHours] = useState("");
+  const [durationMinutes, setDurationMinutes] = useState("");
   const [description, setDescription] = useState("");
   const [contactType, setContactType] = useState<(typeof CONTACT_INFO_TYPES)[number]>("WhatsApp");
   const [contact, setContact] = useState("");
@@ -178,6 +182,8 @@ export function SubmitForm({
       availability,
       budget,
       rate,
+      durationHours,
+      durationMinutes,
       contact,
       isStudent,
     });
@@ -397,12 +403,47 @@ export function SubmitForm({
                 />
               </label>
             )}
+            <fieldset className="duration-fields">
+              <legend className="duration-legend">{copy.form.fields.duration}</legend>
+              <div className="duration-inputs">
+                <label>
+                  {copy.form.fields.durationHours}
+                  <input
+                    name="duration_hours"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={12}
+                    value={durationHours}
+                    onChange={(event) => setDurationHours(event.target.value)}
+                    required
+                    placeholder="0"
+                  />
+                </label>
+                <label>
+                  {copy.form.fields.durationMinutes}
+                  <input
+                    name="duration_minutes"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={59}
+                    value={durationMinutes}
+                    onChange={(event) => setDurationMinutes(event.target.value)}
+                    required
+                    placeholder="0"
+                  />
+                </label>
+              </div>
+            </fieldset>
           </div>
         ) : (
           <>
             <input type="hidden" name="location" value={location} />
             <input type="hidden" name="budget" value={budget} />
             <input type="hidden" name="rate" value={rate} />
+            <input type="hidden" name="duration_hours" value={durationHours} />
+            <input type="hidden" name="duration_minutes" value={durationMinutes} />
           </>
         )}
 
@@ -434,6 +475,8 @@ export function SubmitForm({
                   district: districts.join(" · "),
                   rate,
                   budget,
+                  durationMinutes: Math.max(0, parseInt(durationHours, 10) || 0) * 60
+                    + Math.max(0, parseInt(durationMinutes, 10) || 0),
                 }}
               />
             </div>
@@ -458,7 +501,14 @@ export function SubmitForm({
                 />
                 <Item
                   label={isStudent ? copy.form.fields.budget : copy.form.fields.rate}
-                  value={isStudent ? budget : rate}
+                  value={formatHourlyFee(isStudent ? budget : rate)}
+                />
+                <Item
+                  label={copy.form.fields.duration}
+                  value={formatDurationMinutes(
+                    Math.max(0, parseInt(durationHours, 10) || 0) * 60
+                      + Math.max(0, parseInt(durationMinutes, 10) || 0),
+                  )}
                 />
               </Recap>
               <Recap title={copy.form.steps.details} onEdit={() => setStep("details")}>
@@ -632,6 +682,8 @@ function validateStep(
     availability: AvailabilitySlot[];
     budget: string;
     rate: string;
+    durationHours: string;
+    durationMinutes: string;
     contact: string;
     isStudent: boolean;
   },
@@ -654,6 +706,12 @@ function validateStep(
     if (values.availability.length < 1) return copy.form.errors.availability;
     if (values.isStudent && values.budget.trim().length < 1) return copy.form.errors.budget;
     if (!values.isStudent && values.rate.trim().length < 1) return copy.form.errors.rate;
+    const hours = parseInt(values.durationHours, 10);
+    const mins = parseInt(values.durationMinutes, 10);
+    const hourVal = Number.isFinite(hours) ? hours : 0;
+    const minVal = Number.isFinite(mins) ? mins : 0;
+    if (minVal < 0 || minVal > 59) return copy.form.errors.duration;
+    if (hourVal * 60 + minVal < 1) return copy.form.errors.duration;
   }
   if (step === "preview" && values.contact.trim().length < 5) {
     return copy.form.errors.contact;

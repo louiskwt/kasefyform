@@ -47,6 +47,8 @@ export async function action({ context, request }: Route.ActionArgs) {
     contact_info: form.get("contact_info"),
     contact_info_type: form.get("contact_info_type"),
     availability: form.get("availability"),
+    duration_hours: form.get("duration_hours"),
+    duration_minutes: form.get("duration_minutes"),
   });
   if (!parsed.success) {
     return data({ ok: false, errors: parsed.error.flatten().fieldErrors }, { status: 400 });

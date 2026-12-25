@@ -120,7 +120,7 @@ export type ContactReveal = { type: (typeof CONTACT_INFO_TYPES)[number]; info: s
 // Order matches spreadsheet column order (keep in sync with ListingSchema)
 export const COLUMNS = [
   "id", "slug", "type", "status", "title", "subject", "other_subjects", "level", "other_levels",
-  "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "last_active", "created_at",
+  "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "duration", "last_active", "created_at",
 ] as const;
 
 const text = z.string().trim();
@@ -312,21 +312,6 @@ export function formatAvailabilitySummary(
     .join("；");
 }
 
-function multiEnumColumn<T extends readonly string[]>(allowed: T) {
-  return text.superRefine((raw, ctx) => {
-    const parts = splitMulti(raw);
-    if (parts.length === 0) {
-      ctx.addIssue({ code: "custom", message: "Required" });
-      return;
-    }
-    for (const part of parts) {
-      if (!(allowed as readonly string[]).includes(part)) {
-        ctx.addIssue({ code: "custom", message: `Unknown value: ${part}` });
-      }
-    }
-  });
-}
-
 /** Sheet import: validate multi-values when present (legacy rows may omit availability). */
 function multiEnumColumnOptional<T extends readonly string[]>(allowed: T) {
   return text.superRefine((raw, ctx) => {
@@ -409,6 +394,7 @@ export const ListingSchema = z.object({
   ),
   date_available: multiEnumColumnOptional(DATE_AVAILABLE_TYPES),
   time_slot: text.superRefine((raw, ctx) => validateTimeSlotColumn(raw, ctx, true)),
+  duration: text,
   last_active: text,
   created_at: text,
 });
@@ -455,6 +441,14 @@ export const SubmissionSchema = z.object({
     },
     availabilityArray,
   ),
+  duration_hours: z.preprocess((val) => {
+    const n = parseInt(String(val ?? ""), 10);
+    return Number.isFinite(n) ? n : 0;
+  }, z.number().int().min(0)),
+  duration_minutes: z.preprocess((val) => {
+    const n = parseInt(String(val ?? ""), 10);
+    return Number.isFinite(n) ? n : 0;
+  }, z.number().int().min(0).max(59)),
 }).superRefine((value, ctx) => {
   if (value.type === "student" && value.budget.length < 1) {
     ctx.addIssue({ code: "custom", path: ["budget"], message: "Enter a budget" });
@@ -470,6 +464,10 @@ export const SubmissionSchema = z.object({
   }
   if (levelsNeedOther(value.level) && value.other_levels.length < 2) {
     ctx.addIssue({ code: "custom", path: ["other_levels"], message: "Describe other levels" });
+  }
+  const durationTotal = value.duration_hours * 60 + value.duration_minutes;
+  if (durationTotal < 1) {
+    ctx.addIssue({ code: "custom", path: ["duration_minutes"], message: "Enter lesson duration" });
   }
 });
 export type Submission = z.infer<typeof SubmissionSchema>;
@@ -488,7 +486,8 @@ export function toPublic(l: Listing): PublicListing {
   return {
     id: l.id, slug: l.slug, type: l.type, title: l.title, subject: l.subject, other_subjects: l.other_subjects,
     level: l.level, other_levels: l.other_levels, mode: l.mode, budget: l.budget, district: l.district, location: l.location, rate: l.rate,
-    description: l.description, contact_info_type: l.contact_info_type, date_available: l.date_available, time_slot: l.time_slot, created_at: l.created_at,
+    description: l.description, contact_info_type: l.contact_info_type, date_available: l.date_available, time_slot: l.time_slot, duration: l.duration,
+    created_at: l.created_at,
   };
 }
 
@@ -500,8 +499,9 @@ export function slugify(type: ListingType, id: string): string {
 }
 
 export function listingFromSubmission(submission: Submission, id: string, now: string): Listing {
-  const budget = submission.budget || submission.rate;
-  const rate = submission.rate || submission.budget;
+  const budget = normalizeHourlyFeeForStorage(submission.budget || submission.rate);
+  const rate = normalizeHourlyFeeForStorage(submission.rate || submission.budget);
+  const durationMinutes = submission.duration_hours * 60 + submission.duration_minutes;
   return {
     id,
     slug: slugify(submission.type, id),
@@ -521,6 +521,7 @@ export function listingFromSubmission(submission: Submission, id: string, now: s
     contact_info: submission.contact_info,
     contact_info_type: submission.contact_info_type,
     ...encodeAvailability(submission.availability),
+    duration: String(durationMinutes),
     last_active: now,
     created_at: now,
   };
@@ -528,6 +529,64 @@ export function listingFromSubmission(submission: Submission, id: string, now: s
 
 export function displayMulti(value: string): string {
   return splitMulti(value).join(" · ");
+}
+
+function extractFeeAmounts(raw: string): number[] {
+  const matches = raw.replace(/,/g, "").match(/\d+(?:\.\d+)?/g);
+  if (!matches) return [];
+  return matches.map((part) => Number(part)).filter((n) => Number.isFinite(n));
+}
+
+function formatFeeAmount(n: number): string {
+  const rounded = Math.round(n);
+  return `$${rounded}`;
+}
+
+/** Display budget/rate as `$250 每小時` or `$300–$400 每小時`. Legacy junk passes through. */
+export function formatHourlyFee(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  const amounts = extractFeeAmounts(trimmed);
+  if (amounts.length === 0) return trimmed;
+  if (amounts.length >= 2) {
+    return `${formatFeeAmount(amounts[0])}–${formatFeeAmount(amounts[1])} 每小時`;
+  }
+  return `${formatFeeAmount(amounts[0])} 每小時`;
+}
+
+/** Persist normalised fee when we can parse amounts; otherwise keep original text. */
+export function normalizeHourlyFeeForStorage(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  const formatted = formatHourlyFee(trimmed);
+  return formatted.includes("每小時") ? formatted : trimmed;
+}
+
+export function parseDurationStored(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const n = parseInt(trimmed, 10);
+  if (!Number.isFinite(n) || n < 1) return null;
+  return n;
+}
+
+export function formatDurationMinutes(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  if (hours > 0 && mins > 0) return `${hours}小時${mins}分鐘`;
+  if (hours > 0) return `${hours}小時`;
+  return `${mins}分鐘`;
+}
+
+export function formatDurationStored(raw: string): string {
+  const minutes = parseDurationStored(raw);
+  if (minutes === null) return "";
+  return formatDurationMinutes(minutes);
+}
+
+export function createdAtSortKey(iso: string): number {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
 }
 
 const DISTRICT_BULK_FOR_GROUP: ReadonlyArray<{
