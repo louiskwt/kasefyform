@@ -1,0 +1,138 @@
+import { data, useFetcher } from "react-router";
+import { SiteChrome } from "../components/SiteChrome";
+import { IconBack } from "../components/icons";
+import { cloudflareContext } from "../context";
+import { copy } from "../copy/zh-HK";
+import {
+  DATE_AVAILABLE_TYPES,
+  availabilityByDay,
+  formatDayAvailabilityTimes,
+  buildContactHref,
+  decodeAvailability,
+  splitMulti,
+} from "../models/listing";
+import { getApprovedContact, getApprovedListingBySlug } from "../services/cases.server";
+import type { Route } from "./+types/case";
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  if (!loaderData?.listing) {
+    return [{ title: copy.meta.caseNotFoundTitle }];
+  }
+  const title = `${loaderData.listing.title} | ${copy.brand}`;
+  const description = loaderData.listing.description.slice(0, 160) || copy.meta.homeDescription;
+  return [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:type", content: "article" },
+  ];
+}
+
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const listing = await getApprovedListingBySlug(context.get(cloudflareContext).env, params.slug);
+  if (!listing) {
+    throw data("Not Found", { status: 404 });
+  }
+  return { listing };
+}
+
+export async function action({ context, params, request }: Route.ActionArgs) {
+  const form = await request.formData();
+  if (form.get("intent") !== "reveal") {
+    return data({ error: "Unsupported action" }, { status: 400 });
+  }
+  const contact = await getApprovedContact(context.get(cloudflareContext).env, params.slug);
+  if (!contact) {
+    throw data("Not Found", { status: 404 });
+  }
+  return { contact };
+}
+
+export default function CasePage({ loaderData }: Route.ComponentProps) {
+  const { listing } = loaderData;
+  const fetcher = useFetcher<typeof action>();
+  const contact = fetcher.data && "contact" in fetcher.data ? fetcher.data.contact : null;
+  const revealing = fetcher.state !== "idle";
+  const typeLabel = copy.listingType[listing.type] ?? listing.type;
+  const isStudent = listing.type === "student";
+  const pay = listing.rate || listing.budget;
+  const subjects = splitMulti(listing.subject);
+  const levels = splitMulti(listing.level);
+  const districts = splitMulti(listing.district);
+  const modes = splitMulti(listing.mode);
+  const availabilitySlots = decodeAvailability(listing.date_available, listing.time_slot);
+  const byDay = availabilityByDay(availabilitySlots);
+  const weekdayLabel = (day: string) => copy.form.weekdays[day] ?? day;
+  const contactLink = contact
+    ? buildContactHref(contact.type, contact.info, listing.title)
+    : null;
+
+  return (
+    <SiteChrome compactBrand>
+      <article className="detail">
+        <a className="detail-back" href="/">
+          <IconBack />
+          {copy.case.back}
+        </a>
+        <span className={`type-pill ${isStudent ? "type-student" : "type-tutor"}`}>{typeLabel}</span>
+        <h1>{listing.title}</h1>
+        <div className="meta">
+          {subjects.map((value) => (
+            <span key={value} className="pill">{value}</span>
+          ))}
+          {listing.other_subjects ? <span className="pill">{listing.other_subjects}</span> : null}
+          {levels.map((value) => (
+            <span key={value} className="pill">{value}</span>
+          ))}
+          {listing.other_levels ? <span className="pill">{listing.other_levels}</span> : null}
+          {modes.map((value) => (
+            <span key={value} className="pill">{value}</span>
+          ))}
+          {districts.map((value) => (
+            <span key={value} className="pill">{value}</span>
+          ))}
+          {listing.location ? <span className="pill">{listing.location}</span> : null}
+          {pay ? <span className="pill">{pay}</span> : null}
+        </div>
+        {byDay.size > 0 ? (
+          <section className="availability">
+            <p className="preview-label">{copy.case.availability}</p>
+            <ul className="schedule-readout">
+              {DATE_AVAILABLE_TYPES.filter((day) => byDay.has(day)).map((day) => {
+                const times = formatDayAvailabilityTimes(byDay.get(day)!).replace(
+                  "全日",
+                  copy.form.schedule.allDay,
+                );
+                return (
+                  <li key={day}>
+                    <span className="schedule-readout-day">{weekdayLabel(day)}</span>
+                    <span className="schedule-readout-times">{times}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+        {listing.description ? <p className="detail-body">{listing.description}</p> : null}
+        {contactLink ? (
+          <dl className="contact-box">
+            <dt>{copy.case.revealed}</dt>
+            <dd>
+              <a className="contact-link" href={contactLink.href} rel="noopener noreferrer" target="_blank">
+                {copy.case.openContact} · {contactLink.label}
+              </a>
+            </dd>
+          </dl>
+        ) : (
+          <fetcher.Form method="post">
+            <input type="hidden" name="intent" value="reveal" />
+            <button className="btn-primary" type="submit" disabled={revealing}>
+              {revealing ? copy.case.revealing : copy.case.reveal}
+            </button>
+          </fetcher.Form>
+        )}
+      </article>
+    </SiteChrome>
+  );
+}

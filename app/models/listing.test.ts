@@ -1,23 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { listingFromSubmission, rowToListing, slugify, toPublic } from "./listing";
+import {
+  buildContactHref,
+  decodeAvailability,
+  encodeAvailability,
+  formatDayAvailabilityTimes,
+  joinMulti,
+  listingFromSubmission,
+  listingIncludesDistrict,
+  listingIncludesMode,
+  rowToListing,
+  slugify,
+  splitMulti,
+  subjectGroupsForLevels,
+  SubmissionSchema,
+  toPublic,
+} from "./listing";
 
 const row = [
   "a1", "tutor-a1", "full-time tutor", "Approved ", "Math tutor",
-  "高中DSE數學", "", "高中", "",
-  "線上 1對1", "$300", "中西區", "Online", "$300",
-  "Details for this listing", "secret@example.com", "WhatsApp", "Monday", "09:00",
+  "高中DSE數學, 高中DSE物理", "額外科目", "中五, 大專", "",
+  "線上 1對1", "$300", "中西區, 灣仔", "Online", "$300",
+  "Details for this listing", "91234567", "WhatsApp", "Monday, Friday", "Monday@09:00,Friday@18:00",
   "2026-12-25T00:00:00.000Z", "2026-12-25T00:00:00.000Z",
 ];
 
 describe("listing model", () => {
-  it("parses a hand-edited row", () => {
-    expect(rowToListing(row)?.status).toBe("approved");
+  it("parses a hand-edited row with comma-separated fields", () => {
+    const listing = rowToListing(row);
+    expect(listing?.status).toBe("approved");
+    expect(splitMulti(listing!.subject)).toEqual(["高中DSE數學", "高中DSE物理"]);
   });
   it("rejects an unknown type", () => {
     expect(rowToListing(["a1", "s", "oops"])).toBeNull();
   });
   it("never exposes contact details", () => {
-    expect(JSON.stringify(toPublic(rowToListing(row)!))).not.toContain("secret@");
+    expect(JSON.stringify(toPublic(rowToListing(row)!))).not.toContain("91234567");
   });
   it("handles slug generation", () => {
     expect(slugify("student", "x1")).toBe("student-x1");
@@ -28,23 +45,86 @@ describe("listing model", () => {
     const listing = listingFromSubmission({
       type: "student",
       title: "Need IB Higher Level Math Tutor",
-      subject: "高中DSE數學",
-      level: "高中",
+      subject: ["高中DSE數學"],
+      level: ["中五"],
       other_levels: "",
       other_subjects: "",
-      mode: "線上 1對1",
+      mode: ["線上 1對1"],
       budget: "$300 - $400 / hr",
-      district: "中西區",
-      location: "Online",
+      district: ["中西區"],
+      location: "",
       rate: "",
-      description: "Looking for a patient tutor for weekly IB HL math sessions.",
-      contact_info: "whatsapp:123",
+      description: "",
+      contact_info: "91234567",
       contact_info_type: "WhatsApp",
-      date_available: "Monday",
-      time_slot: "09:00",
+      availability: [{ day: "Monday", time: "09:00" }],
     }, "x8k29a", "2026-12-25T00:00:00.000Z");
     expect(listing.status).toBe("pending");
     expect(listing.slug).toBe("student-x8k29a");
     expect(listing.rate).toBe("$300 - $400 / hr");
+    expect(listing.subject).toBe(joinMulti(["高中DSE數學"]));
+    expect(listing.mode).toBe("線上 1對1");
+  });
+  it("requires other_subjects when 其他 is selected", () => {
+    const result = SubmissionSchema.safeParse({
+      type: "student",
+      title: "Need IB Higher Level Math Tutor",
+      subject: ["高中DSE其他科目"],
+      other_subjects: "",
+      level: ["中五"],
+      other_levels: "",
+      mode: ["線上 1對1"],
+      budget: "$300",
+      district: ["中西區"],
+      location: "",
+      rate: "",
+      description: "",
+      contact_info: "91234567",
+      contact_info_type: "WhatsApp",
+      availability: [{ day: "Monday", time: "09:00" }],
+    });
+    expect(result.success).toBe(false);
+  });
+  it("formats consecutive hours as compact ranges", () => {
+    expect(formatDayAvailabilityTimes(["12:00", "13:00"])).toBe("1200-1300");
+    expect(formatDayAvailabilityTimes(["12:00", "13:00", "16:00", "17:00", "18:00", "21:00"])).toBe(
+      "1200-1300 | 1600-1800 | 2100",
+    );
+    expect(formatDayAvailabilityTimes(["09:00"])).toBe("0900");
+    expect(formatDayAvailabilityTimes(["全日"])).toBe("全日");
+  });
+  it("round-trips per-day availability", () => {
+    const encoded = encodeAvailability([
+      { day: "Monday", time: "09:00" },
+      { day: "Friday", time: "18:00" },
+    ]);
+    expect(encoded.time_slot).toBe("Monday@09:00,Friday@18:00");
+    expect(decodeAvailability(encoded.date_available, encoded.time_slot)).toEqual([
+      { day: "Monday", time: "09:00" },
+      { day: "Friday", time: "18:00" },
+    ]);
+  });
+  it("matches mode filters against multi modes", () => {
+    expect(listingIncludesMode("線上 1對1, 1對1 上門", "1對1 上門")).toBe(true);
+    expect(listingIncludesMode("線上 1對1", "1對1 上門")).toBe(false);
+  });
+  it("matches district filters against multi districts", () => {
+    expect(listingIncludesDistrict("中西區, 灣仔", "灣仔")).toBe(true);
+    expect(listingIncludesDistrict("中西區, 灣仔", "觀塘")).toBe(false);
+  });
+  it("builds WhatsApp link with HK prefix", () => {
+    const { href } = buildContactHref("WhatsApp", "91234567", "Test case");
+    expect(href).toMatch(/^https:\/\/wa\.me\/85291234567\?text=/);
+  });
+  it("filters subject groups by student level", () => {
+    expect(subjectGroupsForLevels(["小四"]).map((g) => g.label)).toEqual(["小學"]);
+    expect(subjectGroupsForLevels(["中二"]).map((g) => g.label)).toEqual(["初中"]);
+    expect(subjectGroupsForLevels(["中五"]).map((g) => g.label)).toEqual(["高中", "其他"]);
+    expect(subjectGroupsForLevels(["小學所有年級"]).map((g) => g.label)).toEqual(["小學"]);
+  });
+  it("matches district bulk tokens in filters", () => {
+    expect(listingIncludesDistrict("全港島", "灣仔")).toBe(true);
+    expect(listingIncludesDistrict("全九龍", "觀塘")).toBe(true);
+    expect(listingIncludesDistrict("全港島", "沙田")).toBe(false);
   });
 });
