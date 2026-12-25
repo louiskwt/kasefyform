@@ -157,10 +157,10 @@ describe("listing model", () => {
     expect(formatHourlyFee("not a price")).toBe("not a price");
   });
   it("formats stored duration minutes", () => {
-    expect(formatDurationMinutes(90)).toBe("1小時30分鐘");
-    expect(formatDurationMinutes(45)).toBe("45分鐘");
-    expect(formatDurationMinutes(120)).toBe("2小時");
-    expect(formatDurationStored("90")).toBe("1小時30分鐘");
+    expect(formatDurationMinutes(90)).toBe("每堂：1小時30分鐘");
+    expect(formatDurationMinutes(45)).toBe("每堂：45分鐘");
+    expect(formatDurationMinutes(120)).toBe("每堂：2小時");
+    expect(formatDurationStored("90")).toBe("每堂：1小時30分鐘");
   });
   it("sorts created_at keys for newest-first", () => {
     expect(createdAtSortKey("2026-12-26T00:00:00.000Z")).toBeGreaterThan(

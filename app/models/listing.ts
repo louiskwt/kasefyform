@@ -590,15 +590,15 @@ export function parseDurationStored(raw: string): number | null {
 export function formatDurationMinutes(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const mins = totalMinutes % 60;
-  if (hours > 0 && mins > 0) return `${hours}小時${mins}分鐘`;
-  if (hours > 0) return `${hours}小時`;
-  return `${mins}分鐘`;
+  if (hours > 0 && mins > 0) return `每堂：${hours}小時${mins}分鐘`;
+  if (hours > 0) return `每堂：${hours}小時`;
+  return `每堂：${mins}分鐘`;
 }
 
 export function formatDurationStored(raw: string): string {
   const minutes = parseDurationStored(raw);
   if (minutes === null) return "";
-  return `每堂：${formatDurationMinutes(minutes)}`;
+  return formatDurationMinutes(minutes);
 }
 
 export function createdAtSortKey(iso: string): number {
