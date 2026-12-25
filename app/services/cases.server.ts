@@ -2,6 +2,7 @@ import {
   listingFromSubmission,
   listingToRow,
   rowToListing,
+  createdAtSortKey,
   toPublic,
   type ContactReveal,
   type Listing,
@@ -9,7 +10,7 @@ import {
   type Submission,
 } from "../models/listing";
 
-const SHEET_RANGE = "Listings!A:U";
+const SHEET_RANGE = "Listings!A:V";
 const CACHE_KEY = new Request("https://kaseform.internal/listings");
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
@@ -146,7 +147,10 @@ function parseListings(rows: string[][]): Listing[] {
 
 export async function getApprovedListings(env: SheetEnv): Promise<PublicListing[]> {
   const listings = parseListings(await readSheetRows(env));
-  return listings.filter((listing) => listing.status === "approved").map(toPublic);
+  return listings
+    .filter((listing) => listing.status === "approved")
+    .map(toPublic)
+    .sort((a, b) => createdAtSortKey(b.created_at) - createdAtSortKey(a.created_at));
 }
 
 export async function getApprovedListingBySlug(env: SheetEnv, slug: string): Promise<PublicListing | null> {
