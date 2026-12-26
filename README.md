@@ -31,3 +31,35 @@ New submissions are saved as `pending`. Mark a row `approved` in the Sheet to pu
 - `pnpm typecheck` — generate types and run TypeScript
 - `pnpm build` — production build
 - `pnpm deploy` — deploy with `cf deploy`
+
+## Deploy to Cloudflare Workers
+
+This app is already set up for the [Cloudflare CLI](https://developers.cloudflare.com/cf/) (`cf`): React Router SSR, Workers Static Assets, and typed config in `cloudflare.config.ts`.
+
+1. Sign in (once per machine):
+
+   ```sh
+   pnpm exec cf auth login
+   ```
+
+2. Keep secrets in `.dev.vars` (see `.dev.vars.example`). For the **first** deploy of a new Worker, pass them on the command line:
+
+   ```sh
+   pnpm exec cf deploy --secrets-file .dev.vars --force
+   ```
+
+   Later deploys can use `pnpm deploy` if secrets are already on the Worker.
+
+3. Set production values after you know the URL:
+   - `SITE_URL` — canonical origin (e.g. `https://kaseform.<subdomain>.workers.dev` or your custom domain). Used for the sitemap and Turnstile hostname checks.
+   - `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` — replace Cloudflare’s test keys before accepting real submissions.
+
+   ```sh
+   pnpm exec cf workers secrets update SITE_URL --worker kaseform --type secret_text --text "https://kasefy.app"
+   ```
+
+4. Custom domains are declared in `cloudflare.config.ts` (`domains`). Use the apex URL (`https://kasefy.app`); `www` is wired on deploy but has no redirect to apex yet.
+
+5. Optional: `pnpm exec cf deploy --dry-run` builds and validates without uploading.
+
+**Live:** https://kasefy.app (also https://kaseform.tabletx-sync.workers.dev)
