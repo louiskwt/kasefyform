@@ -573,7 +573,9 @@ export function SubmitForm({
                   placeholder={contactPlaceholder}
                 />
                 <span className="contact-public-subtag" role="note">
-                  {copy.form.fields.contactPublicWarning}
+                  {isStudent
+                    ? copy.form.fields.contactPublicWarningStudent
+                    : copy.form.fields.contactPublicWarningTutor}
                 </span>
               </label>
             </div>
@@ -624,7 +626,9 @@ export function SubmitForm({
           <h2 id="consent-dialog-title" className="consent-dialog-title">
             {copy.form.consent.title}
           </h2>
-          <p className="consent-dialog-body">{copy.form.consent.body}</p>
+          <p className="consent-dialog-body">
+            {isStudent ? copy.form.consent.bodyStudent : copy.form.consent.bodyTutor}
+          </p>
           <div className="consent-dialog-actions">
             <button type="button" className="btn-ghost" onClick={() => consentDialogRef.current?.close()}>
               {copy.form.consent.cancel}

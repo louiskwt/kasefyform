@@ -136,7 +136,10 @@ export const copy = {
       contactPhInstagram: "Instagram 用戶名稱",
       contactPhThreads: "Threads 用戶名稱",
       contactPhWeChat: "WeChat ID",
-      contactPublicWarning: "聯絡資料會公開俾其他 Kasefy 用戶揭開，請用你唔介意分享嘅帳號或電話。",
+      contactPublicWarningStudent:
+        "聯絡資料只會俾 Kasefy 內部使用，唔會公開。有興趣嘅導師會經我哋 WhatsApp 轉介。",
+      contactPublicWarningTutor:
+        "聯絡資料會公開俾其他 Kasefy 用戶揭開，請用你唔介意分享嘅帳號或電話。",
       selectPlaceholder: "請選擇",
       groupSelect: {
         primaryLevels: "小學所有年級",
@@ -183,7 +186,10 @@ export const copy = {
     submitting: "提交緊…",
     consent: {
       title: "確認提交",
-      body: "提交申請代表你同意提供你的個人聯絡資料，並讓 Kasefy 及 其他 Kasefy 用戶聯絡你。我們不會把你的資料主動轉介或出售給第三方人士。",
+      bodyStudent:
+        "提交申請代表你同意提供你的個人聯絡資料，並讓 Kasefy 聯絡你及為個案作配對。聯絡資料唔會公開喺網站；我們不會把你的資料出售俾第三方人士。",
+      bodyTutor:
+        "提交申請代表你同意提供你的個人聯絡資料，並讓 Kasefy 及其他 Kasefy 用戶聯絡你。我們不會把你的資料主動轉介或出售給第三方人士。",
       cancel: "取消",
       confirm: "同意並提交",
     },
