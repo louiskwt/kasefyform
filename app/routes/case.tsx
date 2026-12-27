@@ -8,6 +8,7 @@ import {
   availabilityByDay,
   formatDayAvailabilityTimes,
   buildContactHref,
+  buildStudentInquiryHref,
   decodeAvailability,
   formatDurationStored,
   formatHourlyFee,
@@ -39,12 +40,14 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ context, params }: Route.LoaderArgs) {
-  const listing = await getApprovedListingBySlug(context.get(cloudflareContext).env, params.slug);
+export async function loader({ context, params, request }: Route.LoaderArgs) {
+  const env = context.get(cloudflareContext).env;
+  const listing = await getApprovedListingBySlug(env, params.slug);
   if (!listing) {
     throw data("Not Found", { status: 404 });
   }
-  return { listing };
+  const origin = env.SITE_URL || new URL(request.url).origin;
+  return { listing, origin };
 }
 
 export async function action({ context, params, request }: Route.ActionArgs) {
@@ -59,8 +62,40 @@ export async function action({ context, params, request }: Route.ActionArgs) {
   return { contact };
 }
 
+function ContactAction({
+  href,
+  platform,
+}: {
+  href: string;
+  platform: ContactReveal["type"];
+}) {
+  return (
+    <div className="contact-reveal">
+      <p className="preview-label">{copy.case.contact}</p>
+      <a
+        className="contact-action"
+        href={href}
+        rel="noopener noreferrer"
+        target="_blank"
+        aria-label={`${platform}，${copy.case.contactTap}`}
+      >
+        <span
+          className={`contact-action-icon ${CONTACT_ICON_CLASS[platform]}`}
+          aria-hidden="true"
+        >
+          <ContactPlatformIcon type={platform} />
+        </span>
+        <span className="contact-action-text">
+          <span className="contact-action-platform">{platform}</span>
+          <span className="contact-action-cta">{copy.case.contactTap}</span>
+        </span>
+      </a>
+    </div>
+  );
+}
+
 export default function CasePage({ loaderData }: Route.ComponentProps) {
-  const { listing } = loaderData;
+  const { listing, origin } = loaderData;
   const fetcher = useFetcher<typeof action>();
   const contact = fetcher.data && "contact" in fetcher.data ? fetcher.data.contact : null;
   const revealing = fetcher.state !== "idle";
@@ -78,6 +113,9 @@ export default function CasePage({ loaderData }: Route.ComponentProps) {
   const weekdayLabel = (day: string) => copy.form.weekdays[day] ?? day;
   const contactLink = contact
     ? buildContactHref(contact.type, contact.info, listing.title)
+    : null;
+  const studentInquiryHref = isStudent
+    ? buildStudentInquiryHref({ title: listing.title, slug: listing.slug, origin })
     : null;
 
   return (
@@ -128,28 +166,10 @@ export default function CasePage({ loaderData }: Route.ComponentProps) {
           </section>
         ) : null}
         {listing.description ? <p className="detail-body">{listing.description}</p> : null}
-        {contactLink && contact ? (
-          <div className="contact-reveal">
-            <p className="preview-label">{copy.case.contact}</p>
-            <a
-              className="contact-action"
-              href={contactLink.href}
-              rel="noopener noreferrer"
-              target="_blank"
-              aria-label={`${contact.type}，${copy.case.contactTap}`}
-            >
-              <span
-                className={`contact-action-icon ${CONTACT_ICON_CLASS[contact.type]}`}
-                aria-hidden="true"
-              >
-                <ContactPlatformIcon type={contact.type} />
-              </span>
-              <span className="contact-action-text">
-                <span className="contact-action-platform">{contact.type}</span>
-                <span className="contact-action-cta">{copy.case.contactTap}</span>
-              </span>
-            </a>
-          </div>
+        {isStudent && studentInquiryHref ? (
+          <ContactAction href={studentInquiryHref} platform="WhatsApp" />
+        ) : contactLink && contact ? (
+          <ContactAction href={contactLink.href} platform={contact.type} />
         ) : (
           <fetcher.Form method="post">
             <input type="hidden" name="intent" value="reveal" />

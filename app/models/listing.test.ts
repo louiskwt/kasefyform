@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildContactHref,
+  buildStudentInquiryHref,
+  BUSINESS_WHATSAPP_DIGITS,
   createdAtSortKey,
   decodeAvailability,
   encodeAvailability,
@@ -155,6 +157,18 @@ describe("listing model", () => {
   it("builds WhatsApp link with HK prefix", () => {
     const { href } = buildContactHref("WhatsApp", "91234567", "Test case");
     expect(href).toMatch(/^https:\/\/wa\.me\/85291234567\?text=/);
+  });
+  it("builds student inquiry link to business WhatsApp with title and slug URL", () => {
+    const href = buildStudentInquiryHref({
+      title: "尋 DSE 數學導師",
+      slug: "student-3x4b3p",
+      origin: "https://kasefy.app",
+    });
+    expect(href).toMatch(new RegExp(`^https://wa\\.me/${BUSINESS_WHATSAPP_DIGITS}\\?text=`));
+    const text = decodeURIComponent(href.split("?text=")[1]!);
+    expect(text).toBe(
+      "你好，我有興趣申請呢個個案 尋 DSE 數學導師:\n\nhttps://kasefy.app/cases/student-3x4b3p",
+    );
   });
   it("builds Threads profile link", () => {
     const { href, label } = buildContactHref("Threads", "@karl_kasefy_hk", "Test case");

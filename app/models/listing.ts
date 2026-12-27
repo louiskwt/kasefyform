@@ -647,6 +647,20 @@ function whatsAppDigits(raw: string): string {
   return digits;
 }
 
+/** Business WhatsApp for gating student-case inquiries (matches footer link). */
+export const BUSINESS_WHATSAPP_DIGITS = "85263520220";
+
+export function buildStudentInquiryHref(opts: {
+  title: string;
+  slug: string;
+  origin: string;
+}): string {
+  const base = opts.origin.replace(/\/$/, "");
+  const caseUrl = `${base}/cases/${opts.slug}`;
+  const message = `你好，我有興趣申請呢個個案 ${opts.title}:\n\n${caseUrl}`;
+  return `https://wa.me/${BUSINESS_WHATSAPP_DIGITS}?text=${encodeURIComponent(message)}`;
+}
+
 export function buildContactHref(
   type: (typeof CONTACT_INFO_TYPES)[number],
   info: string,
