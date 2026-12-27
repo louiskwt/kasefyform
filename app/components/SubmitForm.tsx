@@ -313,7 +313,7 @@ export function SubmitForm({
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 required
-                minLength={10}
+                minLength={3}
                 maxLength={120}
                 placeholder={isStudent ? copy.form.fields.titleStudentPh : copy.form.fields.titleTutorPh}
               />
@@ -744,7 +744,7 @@ function validateStep(
   },
 ): string | null {
   if (step === "course") {
-    if (values.title.trim().length < 10) return copy.form.errors.title;
+    if (values.title.trim().length < 3) return copy.form.errors.title;
     if (values.levels.length < 1) return copy.form.errors.level;
     if (values.isStudent && values.levels.length !== 1) return copy.form.errors.level;
     if (values.subjects.length < 1) return copy.form.errors.subject;

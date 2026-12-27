@@ -81,6 +81,28 @@ describe("listing model", () => {
     expect(listing.subject).toBe(joinMulti(["高中DSE數學"]));
     expect(listing.mode).toBe("線上 1對1");
   });
+  it("requires at least 3 characters in title", () => {
+    const base = {
+      type: "student" as const,
+      subject: ["高中DSE數學"],
+      other_subjects: "",
+      level: ["中五"],
+      other_levels: "",
+      mode: ["線上 1對1"] as const,
+      budget: "$300",
+      district: ["中西區"] as const,
+      location: "",
+      rate: "",
+      description: "",
+      contact_info: "91234567",
+      contact_info_type: "WhatsApp" as const,
+      availability: [{ day: "Monday" as const, time: "09:00" as const }],
+      duration_hours: 1,
+      duration_minutes: 0,
+    };
+    expect(SubmissionSchema.safeParse({ ...base, title: "ab" }).success).toBe(false);
+    expect(SubmissionSchema.safeParse({ ...base, title: "尋導師" }).success).toBe(true);
+  });
   it("requires other_subjects when 其他 is selected", () => {
     const result = SubmissionSchema.safeParse({
       type: "student",

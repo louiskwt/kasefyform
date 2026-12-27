@@ -83,8 +83,8 @@ export const copy = {
     },
     fields: {
       title: "標題",
-      titleStudentPh: "需要 IB Higher Level 數學導師",
-      titleTutorPh: "IB 數學導師，平日晚上可教",
+      titleStudentPh: "最少3個字，如：尋導師",
+      titleTutorPh: "最少3個字，如：尋學生",
       titlePresetsStudent: [
         "尋 DSE 數學補習導師，每週一堂",
         "搵英文上門補習，希望加強文法",
@@ -195,7 +195,7 @@ export const copy = {
     successBack: "返回列表",
     errors: {
       identity: "請揀你要刊登嘅類型。",
-      title: "標題至少 10 個字。",
+      title: "標題至少 3 個字。",
       subject: "請填科目。",
       level: "請填程度。",
       mode: "請揀上課方式。",
