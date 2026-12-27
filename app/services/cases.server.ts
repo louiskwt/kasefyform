@@ -202,7 +202,7 @@ export async function getApprovedListingBySlug(env: SheetEnv, slug: string): Pro
 export async function getApprovedContact(env: SheetEnv, slug: string): Promise<ContactReveal | null> {
   const listings = parseListings(await readSheetRows(env));
   const listing = listings.find((item) => item.slug === slug && item.status === "approved");
-  if (!listing?.contact_info) return null;
+  if (!listing?.contact_info || listing.type === "student") return null;
   return { type: listing.contact_info_type, info: listing.contact_info };
 }
 
