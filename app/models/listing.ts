@@ -382,7 +382,7 @@ export const ListingSchema = z.object({
   slug: text.min(1),
   type: keyword.pipe(z.enum(LISTING_TYPES)),
   status: keyword.pipe(z.enum(STATUSES)),
-  title: text.min(1),
+  title: text.min(3, "Use at least 3 characters").max(120),
   subject: text,
   other_subjects: text,
   level: text,
@@ -422,7 +422,7 @@ const availabilityArray = z.array(availabilitySlotSchema).min(1, "Pick at least 
 
 export const SubmissionSchema = z.object({
   type: z.enum(LISTING_TYPES),
-  title: text.min(10, "Use at least 10 characters").max(120),
+  title: text.min(3, "Use at least 3 characters").max(120),
   subject: subjectArray,
   other_subjects: text.max(50),
   level: levelArray,
