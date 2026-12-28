@@ -219,7 +219,7 @@ export const copy = {
       budget: "請填預算。",
       rate: "請填時薪。",
       duration: "請填每堂時長。",
-      gender: "請揀性別。",
+      gender: "請選擇性別。",
       contact: "請填聯絡方式。",
       contactType: "請揀聯絡平台。",
       otherSubjects: "請註明其他科目。",
