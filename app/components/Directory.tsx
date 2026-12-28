@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DISTRICT_GROUPS,
   MODES,
@@ -9,9 +9,20 @@ import {
 } from "../models/listing";
 import { copy } from "../copy/zh-HK";
 import { ListingRow } from "./ListingRow";
-import { IconFilter, IconSearch } from "./icons";
+import { IconFilter, IconSearch, IconSpinner } from "./icons";
+
+const PAGE_SIZE = 5;
+/** Brief minimum so the loading indicator is visible without feeling sluggish. */
+const LOAD_MORE_MIN_MS = 280;
 
 type TypeFilter = "all" | "student" | "tutor";
+
+function clearScheduledLoad(ref: { current: ReturnType<typeof setTimeout> | null }) {
+  if (ref.current) {
+    clearTimeout(ref.current);
+    ref.current = null;
+  }
+}
 
 export function Directory({ listings }: { listings: PublicListing[] }) {
   const [query, setQuery] = useState("");
@@ -19,9 +30,30 @@ export function Directory({ listings }: { listings: PublicListing[] }) {
   const [mode, setMode] = useState("all");
   const [district, setDistrict] = useState("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [fadeFromIndex, setFadeFromIndex] = useState(Number.POSITIVE_INFINITY);
+  const [prevFilterKey, setPrevFilterKey] = useState("");
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const loadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const loadingMoreRef = useRef(false);
+  const visibleCountRef = useRef(visibleCount);
+  const filteredLengthRef = useRef(0);
+
+  visibleCountRef.current = visibleCount;
 
   const q = query.trim().toLowerCase();
+  const filterKey = `${q}\0${type}\0${mode}\0${district}`;
   const filterActive = mode !== "all" || district !== "all";
+
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
+    setVisibleCount(PAGE_SIZE);
+    setFadeFromIndex(Number.POSITIVE_INFINITY);
+    clearScheduledLoad(loadTimeoutRef);
+    loadingMoreRef.current = false;
+    setLoadingMore(false);
+  }
 
   const filtered = useMemo(() => {
     return listings.filter((listing) => {
@@ -36,6 +68,46 @@ export function Directory({ listings }: { listings: PublicListing[] }) {
       return true;
     });
   }, [listings, type, mode, district, q]);
+
+  filteredLengthRef.current = filtered.length;
+
+  const visible = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+  const showSentinel = hasMore || loadingMore;
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !showSentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        if (loadingMoreRef.current) return;
+        if (visibleCountRef.current >= filteredLengthRef.current) return;
+
+        loadingMoreRef.current = true;
+        setLoadingMore(true);
+
+        const prevCount = visibleCountRef.current;
+        const startedAt = performance.now();
+
+        clearScheduledLoad(loadTimeoutRef);
+        loadTimeoutRef.current = setTimeout(() => {
+          const next = Math.min(prevCount + PAGE_SIZE, filteredLengthRef.current);
+          setFadeFromIndex(prevCount);
+          setVisibleCount(next);
+          setLoadingMore(false);
+          loadingMoreRef.current = false;
+          loadTimeoutRef.current = null;
+        }, Math.max(0, LOAD_MORE_MIN_MS - (performance.now() - startedAt)));
+      },
+      { root: null, rootMargin: "200px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [showSentinel, filtered.length]);
+
+  useEffect(() => () => clearScheduledLoad(loadTimeoutRef), []);
 
   return (
     <div className="directory">
@@ -117,13 +189,29 @@ export function Directory({ listings }: { listings: PublicListing[] }) {
           <span className="empty-hint">{copy.home.emptyHint}</span>
         </p>
       ) : (
-        <ul className="listing-list">
-          {filtered.map((listing) => (
-            <li key={listing.id}>
-              <ListingRow listing={listing} to={`/cases/${listing.slug}`} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="listing-status">{copy.home.resultCount(filtered.length)}</p>
+          <ul className="listing-list" aria-busy={loadingMore}>
+            {visible.map((listing, index) => (
+              <li
+                key={listing.id}
+                className={index >= fadeFromIndex ? "listing-list-item-enter" : undefined}
+              >
+                <ListingRow listing={listing} to={`/cases/${listing.slug}`} />
+              </li>
+            ))}
+          </ul>
+          {showSentinel ? (
+            <div ref={sentinelRef} className="listing-sentinel">
+              {loadingMore ? (
+                <>
+                  <IconSpinner className="listing-spinner" />
+                  <span className="sr-only">{copy.home.loadingMore}</span>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   );
