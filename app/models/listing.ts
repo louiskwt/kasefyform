@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const LISTING_TYPES = ["student", "full-time tutor", "part-time tutor"] as const;
 export const STATUSES = ["pending", "approved", "closed"] as const;
+export const GENDERS = ["男", "女"] as const;
 export const MODES = ["線上 1對1", "線上小組", "1對1 不上門", "1對1 上門", "小組補習", "補習社小班"] as const;
 
 export const MODE_GROUPS: ReadonlyArray<{ label: string; values: readonly (typeof MODES)[number][] }> = [
@@ -119,7 +120,7 @@ export type ContactReveal = { type: (typeof CONTACT_INFO_TYPES)[number]; info: s
 
 // Order matches spreadsheet column order (keep in sync with ListingSchema)
 export const COLUMNS = [
-  "id", "slug", "type", "status", "title", "subject", "other_subjects", "level", "other_levels",
+  "id", "slug", "type", "status", "gender", "title", "subject", "other_subjects", "level", "other_levels",
   "mode", "budget", "district", "location", "rate", "description", "contact_info", "contact_info_type", "date_available", "time_slot", "duration", "consented", "last_active", "created_at",
 ] as const;
 
@@ -376,12 +377,54 @@ function normalizeContactInfoType(raw: unknown): (typeof CONTACT_INFO_TYPES)[num
   return "WhatsApp";
 }
 
+const genderStorage = z.union([z.literal(""), z.enum(GENDERS)]);
+
+function normalizeGender(raw: unknown): "" | (typeof GENDERS)[number] {
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) return "";
+  if ((GENDERS as readonly string[]).includes(trimmed)) {
+    return trimmed as (typeof GENDERS)[number];
+  }
+  const canon = trimmed.toLowerCase();
+  if (
+    canon === "male"
+    || canon === "m"
+    || trimmed === "男導師"
+    || trimmed === "男學生"
+  ) {
+    return "男";
+  }
+  if (
+    canon === "female"
+    || canon === "f"
+    || trimmed === "女導師"
+    || trimmed === "女學生"
+  ) {
+    return "女";
+  }
+  return trimmed as "" | (typeof GENDERS)[number];
+}
+
+export function formatGenderMark(gender: string): string {
+  if (gender === "男") return "（男）";
+  if (gender === "女") return "（女）";
+  return "";
+}
+
+export function formatGenderPillLabel(gender: string, type: ListingType | string): string {
+  if (gender !== "男" && gender !== "女") return "";
+  const isStudent = type === "student";
+  if (gender === "男") return isStudent ? "男學生" : "男導師";
+  return isStudent ? "女學生" : "女導師";
+}
+
 /** Approved-sheet rows: tolerate legacy subject/level wording and blank availability. */
 export const ListingSchema = z.object({
   id: text.min(1),
   slug: text.min(1),
   type: keyword.pipe(z.enum(LISTING_TYPES)),
   status: keyword.pipe(z.enum(STATUSES)),
+  gender: z.preprocess((raw) => normalizeGender(raw), genderStorage),
   title: text.min(3, "Use at least 3 characters").max(120),
   subject: text,
   other_subjects: text,
@@ -435,6 +478,7 @@ export const SubmissionSchema = z.object({
   description: text.max(2000),
   contact_info: text.min(5).max(100),
   contact_info_type: z.enum(CONTACT_INFO_TYPES),
+  gender: z.enum(GENDERS),
   availability: z.preprocess(
     (val) => {
       if (typeof val === "string") {
@@ -479,12 +523,28 @@ export const SubmissionSchema = z.object({
 });
 export type Submission = z.infer<typeof SubmissionSchema>;
 
-/** Legacy rows before `consented` column: shift trailing timestamps into place. */
+const GENDER_COLUMN_INDEX = COLUMNS.indexOf("gender");
+const CONSENTED_COLUMN_INDEX = COLUMNS.indexOf("consented");
+
+/** Pad legacy sheet rows missing `gender` and/or `consented` columns. */
 function normalizeSheetRow(row: string[]): string[] {
-  if (row.length !== COLUMNS.length - 1) return row;
-  const withoutConsented = COLUMNS.filter((name) => name !== "consented");
-  const record = Object.fromEntries(withoutConsented.map((name, i) => [name, row[i] ?? ""]));
-  return COLUMNS.map((name) => (name === "consented" ? "" : record[name] ?? ""));
+  if (row.length === COLUMNS.length) return row;
+  if (row.length === COLUMNS.length - 1) {
+    return COLUMNS.map((_, i) => {
+      if (i === GENDER_COLUMN_INDEX) return "";
+      if (i < GENDER_COLUMN_INDEX) return row[i] ?? "";
+      return row[i - 1] ?? "";
+    });
+  }
+  if (row.length === COLUMNS.length - 2) {
+    return COLUMNS.map((_, i) => {
+      if (i === GENDER_COLUMN_INDEX || i === CONSENTED_COLUMN_INDEX) return "";
+      if (i < GENDER_COLUMN_INDEX) return row[i] ?? "";
+      if (i < CONSENTED_COLUMN_INDEX) return row[i - 1] ?? "";
+      return row[i - 2] ?? "";
+    });
+  }
+  return row;
 }
 
 export function rowToListing(row: string[]): Listing | null {
@@ -500,7 +560,7 @@ export function listingToRow(listing: Listing): string[] {
 
 export function toPublic(l: Listing): PublicListing {
   return {
-    id: l.id, slug: l.slug, type: l.type, title: l.title, subject: l.subject, other_subjects: l.other_subjects,
+    id: l.id, slug: l.slug, type: l.type, gender: l.gender, title: l.title, subject: l.subject, other_subjects: l.other_subjects,
     level: l.level, other_levels: l.other_levels, mode: l.mode, budget: l.budget, district: l.district, location: l.location, rate: l.rate,
     description: l.description, contact_info_type: l.contact_info_type, date_available: l.date_available, time_slot: l.time_slot, duration: l.duration,
     created_at: l.created_at,
@@ -523,6 +583,7 @@ export function listingFromSubmission(submission: Submission, id: string, now: s
     slug: slugify(submission.type, id),
     type: submission.type,
     status: "pending",
+    gender: submission.gender,
     title: submission.title,
     subject: joinMulti(submission.subject),
     other_subjects: submission.other_subjects || "",

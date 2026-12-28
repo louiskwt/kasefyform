@@ -10,7 +10,7 @@ import {
   type Submission,
 } from "../models/listing";
 
-const SHEET_RANGE = "Listings!A:W";
+const SHEET_RANGE = "Listings!A:X";
 const CACHE_KEY = new Request("https://kaseform.internal/listings");
 const CACHE_VERSION_HEADER = "x-kaseform-listings-hash";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";

@@ -3,17 +3,21 @@ import {
   buildContactHref,
   buildStudentInquiryHref,
   BUSINESS_WHATSAPP_DIGITS,
+  COLUMNS,
   createdAtSortKey,
   decodeAvailability,
   encodeAvailability,
   formatDayAvailabilityTimes,
   formatDurationMinutes,
   formatDurationStored,
+  formatGenderMark,
+  formatGenderPillLabel,
   formatHourlyFee,
   joinMulti,
   listingFromSubmission,
   listingIncludesDistrict,
   listingIncludesMode,
+  listingToRow,
   rowToListing,
   slugify,
   splitMulti,
@@ -23,32 +27,85 @@ import {
 } from "./listing";
 
 const row = [
-  "a1", "tutor-a1", "full-time tutor", "Approved ", "Math tutor",
+  "a1", "tutor-a1", "full-time tutor", "Approved ", "男",
+  "Math tutor",
   "高中DSE數學, 高中DSE物理", "額外科目", "中五, 大專", "",
   "線上 1對1", "$300", "中西區, 灣仔", "Online", "$300",
   "Details for this listing", "91234567", "WhatsApp", "Monday, Friday", "Monday@09:00,Friday@18:00", "90",
   "FALSE", "2026-12-25T00:00:00.000Z", "2026-12-25T00:00:00.000Z",
 ];
 
+const submissionBase = {
+  type: "student" as const,
+  title: "Need IB Higher Level Math Tutor",
+  subject: ["高中DSE數學"],
+  level: ["中五"],
+  other_levels: "",
+  other_subjects: "",
+  mode: ["線上 1對1"] as const,
+  budget: "$300 - $400 / hr",
+  district: ["中西區"] as const,
+  location: "",
+  rate: "",
+  description: "",
+  contact_info: "91234567",
+  contact_info_type: "WhatsApp" as const,
+  gender: "女" as const,
+  availability: [{ day: "Monday" as const, time: "09:00" as const }],
+  duration_hours: 1,
+  duration_minutes: 30,
+};
+
 describe("listing model", () => {
   it("parses a hand-edited row with comma-separated fields", () => {
     const listing = rowToListing(row);
     expect(listing?.status).toBe("approved");
+    expect(listing?.gender).toBe("男");
     expect(splitMulti(listing!.subject)).toEqual(["高中DSE數學", "高中DSE物理"]);
     expect(listing?.duration).toBe("90");
     expect(listing?.consented).toBe("FALSE");
   });
-  it("parses legacy rows without consented column", () => {
-    const legacy = row.slice(0, 20).concat(row.slice(21));
+  it("parses blank gender on full-width rows", () => {
+    const blankGender = [...row];
+    blankGender[4] = "";
+    const listing = rowToListing(blankGender);
+    expect(listing?.gender).toBe("");
+    expect(listing?.title).toBe("Math tutor");
+  });
+  it("normalizes gender aliases from the sheet", () => {
+    const alias = [...row];
+    alias[4] = "男導師";
+    expect(rowToListing(alias)?.gender).toBe("男");
+  });
+  it("parses legacy rows without gender column", () => {
+    const withoutGender = row.filter((_, i) => i !== 4);
+    const listing = rowToListing(withoutGender);
+    expect(listing?.gender).toBe("");
+    expect(listing?.title).toBe("Math tutor");
+  });
+  it("parses legacy rows without gender or consented column", () => {
+    const legacy = row.filter((_, i) => i !== 4 && i !== 21);
+    expect(legacy).toHaveLength(22);
     const listing = rowToListing(legacy);
     expect(listing?.consented).toBe("FALSE");
+    expect(listing?.gender).toBe("");
     expect(listing?.last_active).toBe("2026-12-25T00:00:00.000Z");
   });
   it("rejects an unknown type", () => {
     expect(rowToListing(["a1", "s", "oops"])).toBeNull();
   });
+  it("maps listing to sheet row order with gender at index 4", () => {
+    const listing = rowToListing(row)!;
+    const out = listingToRow(listing);
+    expect(out).toHaveLength(COLUMNS.length);
+    expect(out[4]).toBe("男");
+    expect(COLUMNS[4]).toBe("gender");
+  });
   it("never exposes contact details", () => {
     expect(JSON.stringify(toPublic(rowToListing(row)!))).not.toContain("91234567");
+  });
+  it("includes gender on public listings", () => {
+    expect(toPublic(rowToListing(row)!).gender).toBe("男");
   });
   it("handles slug generation", () => {
     expect(slugify("student", "x1")).toBe("student-x1");
@@ -56,32 +113,36 @@ describe("listing model", () => {
     expect(slugify("part-time tutor", "x1")).toBe("tutor-x1");
   });
   it("creates a pending listing from a submission", () => {
-    const listing = listingFromSubmission({
-      type: "student",
-      title: "Need IB Higher Level Math Tutor",
-      subject: ["高中DSE數學"],
-      level: ["中五"],
-      other_levels: "",
-      other_subjects: "",
-      mode: ["線上 1對1"],
-      budget: "$300 - $400 / hr",
-      district: ["中西區"],
-      location: "",
-      rate: "",
-      description: "",
-      contact_info: "91234567",
-      contact_info_type: "WhatsApp",
-      availability: [{ day: "Monday", time: "09:00" }],
-      duration_hours: 1,
-      duration_minutes: 30,
-    }, "x8k29a", "2026-12-25T00:00:00.000Z");
+    const listing = listingFromSubmission(
+      SubmissionSchema.parse(submissionBase),
+      "x8k29a",
+      "2026-12-25T00:00:00.000Z",
+    );
     expect(listing.status).toBe("pending");
+    expect(listing.gender).toBe("女");
     expect(listing.slug).toBe("student-x8k29a");
     expect(listing.rate).toBe("$300–$400 每小時");
     expect(listing.duration).toBe("90");
     expect(listing.consented).toBe("TRUE");
     expect(listing.subject).toBe(joinMulti(["高中DSE數學"]));
     expect(listing.mode).toBe("線上 1對1");
+  });
+  it("requires gender on submissions", () => {
+    const { gender: _gender, ...withoutGender } = submissionBase;
+    expect(SubmissionSchema.safeParse(withoutGender).success).toBe(false);
+    expect(SubmissionSchema.safeParse({ ...submissionBase, gender: "男" }).success).toBe(true);
+  });
+  it("formats gender marks for display", () => {
+    expect(formatGenderMark("男")).toBe("（男）");
+    expect(formatGenderMark("女")).toBe("（女）");
+    expect(formatGenderMark("")).toBe("");
+  });
+  it("formats gender pill labels by role", () => {
+    expect(formatGenderPillLabel("女", "student")).toBe("女學生");
+    expect(formatGenderPillLabel("男", "student")).toBe("男學生");
+    expect(formatGenderPillLabel("女", "part-time tutor")).toBe("女導師");
+    expect(formatGenderPillLabel("男", "full-time tutor")).toBe("男導師");
+    expect(formatGenderPillLabel("", "student")).toBe("");
   });
   it("requires at least 3 characters in title", () => {
     const base = {
@@ -98,6 +159,7 @@ describe("listing model", () => {
       description: "",
       contact_info: "91234567",
       contact_info_type: "WhatsApp" as const,
+      gender: "男" as const,
       availability: [{ day: "Monday" as const, time: "09:00" as const }],
       duration_hours: 1,
       duration_minutes: 0,
@@ -121,6 +183,7 @@ describe("listing model", () => {
       description: "",
       contact_info: "91234567",
       contact_info_type: "WhatsApp",
+      gender: "女",
       availability: [{ day: "Monday", time: "09:00" }],
       duration_hours: 1,
       duration_minutes: 0,
