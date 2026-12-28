@@ -4,6 +4,7 @@ import {
   displayMulti,
   formatDurationMinutes,
   formatDurationStored,
+  formatGenderPillLabel,
   formatHourlyFee,
   type ListingType,
 } from "../models/listing";
@@ -11,6 +12,7 @@ import { IconChevron } from "./icons";
 
 export type ListingRowData = {
   type: ListingType | string;
+  gender?: string;
   title: string;
   subject?: string;
   level?: string;
@@ -38,6 +40,7 @@ export function ListingRow({
       ? formatDurationStored(listing.duration)
       : "";
   const typeLabel = copy.listingType[listing.type] ?? listing.type;
+  const genderPill = listing.gender ? formatGenderPillLabel(listing.gender, listing.type) : "";
   const subject = listing.subject ? displayMulti(listing.subject) : "";
   const level = listing.level ? displayMulti(listing.level) : "";
   const district = listing.district ? displayMulti(listing.district) : "";
@@ -51,6 +54,13 @@ export function ListingRow({
     </span>
     <span className="row-sub">
       <span className={`type-pill ${isStudent ? "type-student" : "type-tutor"}`}>{typeLabel}</span>
+      {genderPill ? (
+        <span
+          className={`gender-pill ${listing.gender === "女" ? "gender-pill-female" : "gender-pill-male"}`}
+        >
+          {genderPill}
+        </span>
+      ) : null}
       {subjectLevel ? <span className="row-meta">{subjectLevel}</span> : null}
     </span>
     {district ? <span className="row-district">{district}</span> : null}

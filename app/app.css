@@ -393,6 +393,28 @@ textarea {
   overflow: hidden;
 }
 
+.gender-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.gender-pill-female {
+  background: color-mix(in srgb, #fbcfe8 55%, white);
+  color: color-mix(in srgb, #db2777 62%, var(--navy));
+}
+
+.gender-pill-male {
+  background: color-mix(in srgb, #38bdf8 24%, white);
+  color: color-mix(in srgb, #0284c7 78%, var(--navy));
+}
+
 .row-meta {
   color: var(--muted);
   font-size: 0.82rem;
@@ -740,6 +762,13 @@ button[type="submit"]:disabled {
 .detail {
   display: grid;
   gap: 14px;
+}
+
+.detail-type-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .detail .type-pill {
@@ -1113,6 +1142,16 @@ button[type="submit"]:disabled {
 
 .schedule-readout-times {
   color: var(--muted);
+}
+
+.gender-field {
+  display: grid;
+  gap: 8px;
+}
+
+.gender-label {
+  font-size: 0.92rem;
+  color: var(--navy);
 }
 
 .contact-row {

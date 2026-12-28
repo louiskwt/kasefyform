@@ -11,6 +11,7 @@ import {
   buildStudentInquiryHref,
   decodeAvailability,
   formatDurationStored,
+  formatGenderPillLabel,
   formatHourlyFee,
   splitMulti,
   type ContactReveal,
@@ -100,6 +101,7 @@ export default function CasePage({ loaderData }: Route.ComponentProps) {
   const contact = fetcher.data && "contact" in fetcher.data ? fetcher.data.contact : null;
   const revealing = fetcher.state !== "idle";
   const typeLabel = copy.listingType[listing.type] ?? listing.type;
+  const genderPill = formatGenderPillLabel(listing.gender, listing.type);
   const isStudent = listing.type === "student";
   const payRaw = listing.rate || listing.budget;
   const pay = payRaw ? formatHourlyFee(payRaw) : "";
@@ -125,7 +127,16 @@ export default function CasePage({ loaderData }: Route.ComponentProps) {
           <IconBack />
           {copy.case.back}
         </a>
-        <span className={`type-pill ${isStudent ? "type-student" : "type-tutor"}`}>{typeLabel}</span>
+        <div className="detail-type-row">
+          <span className={`type-pill ${isStudent ? "type-student" : "type-tutor"}`}>{typeLabel}</span>
+          {genderPill ? (
+            <span
+              className={`gender-pill ${listing.gender === "女" ? "gender-pill-female" : "gender-pill-male"}`}
+            >
+              {genderPill}
+            </span>
+          ) : null}
+        </div>
         <h1>{listing.title}</h1>
         <div className="meta">
           {subjects.map((value) => (

@@ -3,6 +3,7 @@ import { Form, useNavigation } from "react-router";
 import { copy } from "../copy/zh-HK";
 import {
   CONTACT_INFO_TYPES,
+  GENDERS,
   DISTRICT_BULK,
   DISTRICT_GROUPS,
   DISTRICTS,
@@ -61,6 +62,7 @@ export function SubmitForm({
   const [description, setDescription] = useState("");
   const [contactType, setContactType] = useState<(typeof CONTACT_INFO_TYPES)[number]>("WhatsApp");
   const [contact, setContact] = useState("");
+  const [gender, setGender] = useState<"" | (typeof GENDERS)[number]>("");
   const [localError, setLocalError] = useState<string | null>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
@@ -187,6 +189,7 @@ export function SubmitForm({
       durationHours,
       durationMinutes,
       contact,
+      gender,
       isStudent,
     });
     if (message) {
@@ -213,6 +216,7 @@ export function SubmitForm({
       durationHours,
       durationMinutes,
       contact,
+      gender,
       isStudent,
     });
     if (message) {
@@ -263,6 +267,7 @@ export function SubmitForm({
 
       <div className="wizard-panel">
         <input type="hidden" name="type" value={type} />
+        <input type="hidden" name="gender" value={gender} />
         <label className="hp">
           Website
           <input name="website" tabIndex={-1} autoComplete="off" />
@@ -501,6 +506,7 @@ export function SubmitForm({
               <ListingRow
                 listing={{
                   type,
+                  gender,
                   title,
                   subject: subjects.join(" · "),
                   level: levels.join(" · "),
@@ -514,7 +520,14 @@ export function SubmitForm({
             </div>
             <div className="recap">
               <Recap title={copy.form.steps.identity} onEdit={() => setStep("identity")}>
-                <dd>{isStudent ? copy.form.studentCta : copy.listingType[type]}</dd>
+                <dd>
+                  {isStudent ? copy.form.studentCta : copy.listingType[type]}
+                  {gender
+                    ? ` · ${gender === "男"
+                      ? (isStudent ? copy.form.fields.genderMaleStudent : copy.form.fields.genderMaleTutor)
+                      : (isStudent ? copy.form.fields.genderFemaleStudent : copy.form.fields.genderFemaleTutor)}`
+                    : ""}
+                </dd>
               </Recap>
               <Recap title={copy.form.steps.course} onEdit={() => setStep("course")}>
                 <Item label={copy.form.fields.title} value={title} />
@@ -548,6 +561,27 @@ export function SubmitForm({
               </Recap>
             </div>
             <div className="contact-row">
+              <div className="gender-field">
+                <span id="gender-label" className="gender-label">{copy.form.fields.gender}</span>
+                <div className="chips" role="group" aria-labelledby="gender-label">
+                  <button
+                    type="button"
+                    className="chip"
+                    aria-pressed={gender === "男"}
+                    onClick={() => setGender("男")}
+                  >
+                    {isStudent ? copy.form.fields.genderMaleStudent : copy.form.fields.genderMaleTutor}
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    aria-pressed={gender === "女"}
+                    onClick={() => setGender("女")}
+                  >
+                    {isStudent ? copy.form.fields.genderFemaleStudent : copy.form.fields.genderFemaleTutor}
+                  </button>
+                </div>
+              </div>
               <label>
                 {copy.form.fields.contactType}
                 <select
@@ -744,6 +778,7 @@ function validateStep(
     durationHours: string;
     durationMinutes: string;
     contact: string;
+    gender: "" | (typeof GENDERS)[number];
     isStudent: boolean;
   },
 ): string | null {
@@ -772,8 +807,9 @@ function validateStep(
     if (minVal < 0 || minVal > 59) return copy.form.errors.duration;
     if (hourVal * 60 + minVal < 1) return copy.form.errors.duration;
   }
-  if (step === "preview" && values.contact.trim().length < 5) {
-    return copy.form.errors.contact;
+  if (step === "preview") {
+    if (!values.gender) return copy.form.errors.gender;
+    if (values.contact.trim().length < 5) return copy.form.errors.contact;
   }
   return null;
 }
