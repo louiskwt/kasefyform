@@ -86,6 +86,15 @@ export function IconClock(props: IconProps) {
   );
 }
 
+export function IconSpinner(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" strokeOpacity={0.22} />
+      <path d="M12 3a9 9 0 0 1 9 9" />
+    </Icon>
+  );
+}
+
 export function IconWhatsApp(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>

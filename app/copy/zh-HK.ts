@@ -43,6 +43,7 @@ export const copy = {
     emptyHint: "你可以刊登一個新個案。",
     fab: "刊登個案",
     resultCount: (n: number) => `${n} 個個案`,
+    loadingMore: "正在載入更多…",
   },
 
   listingType: {
