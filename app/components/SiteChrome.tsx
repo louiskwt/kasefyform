@@ -7,7 +7,7 @@ export function SiteChrome({
   children,
   withFab = false,
   withClose = false,
-  hideFooter = false,
+  hideFooter = true,
   compactBrand = false,
   wide = false,
 }: {
